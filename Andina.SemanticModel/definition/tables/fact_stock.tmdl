@@ -1,0 +1,33 @@
+table fact_stock
+	lineageTag: 93f337c3-d0f3-44ce-b2b6-21a5c7dc5596
+
+	column ProductoKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 2337a9e5-199d-4764-9b84-6d1b3295a6de
+		summarizeBy: none
+		sourceColumn: ProductoKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column StockDisponible
+		dataType: int64
+		formatString: 0
+		lineageTag: 37ea28ca-e1d6-41c1-9cfc-bba484fa2e63
+		summarizeBy: sum
+		sourceColumn: StockDisponible
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_stock = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("localhost", "Andina", [Query="SELECT#(lf)    s.id_producto    AS ProductoKey,#(lf)    s.cantidad_actual AS StockDisponible#(lf)FROM dbo.stock s", CreateNavigationProperties=false])
+				in
+				  Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

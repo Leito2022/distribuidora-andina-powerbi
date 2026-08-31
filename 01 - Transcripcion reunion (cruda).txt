@@ -1,0 +1,88 @@
+# Transcripción cruda — Reunión de relevamiento
+## Proyecto: Dashboard comercial y de logística — Distribuidora Andina S.A.
+
+> **Uso en cámara:** este texto simula la transcripción automática de una videollamada (Meet/Zoom/Teams). Es a propósito un poco desordenada y coloquial —así son las reuniones reales—. En M2-C2 la pegás en Claude tal cual. **No la leas en voz alta entera**; mostrás que la pegás y dejás que Claude la procese.
+> Duración simulada: ~14 minutos. Participantes: Sofía (analista), Martín (Gte. Comercial), Carolina (Supervisora de Ventas), Diego (Depósito/Logística).
+
+---
+
+**[00:00] Martín:** Bueno, gracias Sofía por hacerte un rato. Te cuento rápido: en Andina venimos bien, el año pasado crecimos bastante, pero estamos manejando todo con planillas y a mí me falta visibilidad. Yo quiero abrir la compu a la mañana y de una ver cómo venimos, sin pedirle a nadie que me arme un reporte.
+
+**[00:34] Sofía:** Perfecto. Antes de hablar de gráficos me gustaría entender qué decisiones querés tomar con esa información. ¿Qué es lo primero que mirarías a la mañana?
+
+**[00:48] Martín:** Mirá, básicamente quiero saber si vamos a llegar a los números del mes. Vender más es el objetivo de todos, pero puntualmente quiero ver si los vendedores están cumpliendo la meta o se están quedando cortos, y darme cuenta a tiempo, no el día 30 cuando ya no puedo hacer nada.
+
+**[01:15] Sofía:** Buenísimo. ¿Y quién sigue hoy a los vendedores en el día a día? Porque vos me contás el objetivo, pero necesito hablar con quien realmente usa esos números todo el tiempo.
+
+**[01:28] Martín:** Esa es Carolina, la supervisora. Ella los tiene arriba a los chicos. Caro, contale cómo lo hacés hoy.
+
+**[01:37] Carolina:** Hola, sí. Hoy yo tengo una planilla de Excel donde cargo la meta de cada vendedor a principio de mes, y todos los días entro al sistema, al ERP, saco lo que vendió cada uno y lo comparo a mano. Me lleva como una hora todas las mañanas. Y encima a veces me equivoco copiando y pegando.
+
+**[02:05] Sofía:** O sea que la meta vive en una planilla aparte y la venta real está en el ERP. ¿Qué ERP usan?
+
+**[02:14] Carolina:** Es el "Gestión", corre sobre SQL Server. Ahí está todo: los pedidos, los clientes, qué vendió cada vendedor, el stock. La planilla de metas la manejo yo aparte porque el sistema no tiene esa parte.
+
+**[02:38] Martín:** Y ojo que no quiero solo el número total. Quiero poder abrir por vendedor, por zona… nosotros trabajamos Mendoza y San Juan, cada vendedor tiene su ruta. Quiero ver quién está tirando para arriba y quién no.
+
+**[03:02] Sofía:** Anotado: filtro por vendedor y por zona. ¿Por período también? ¿Comparás contra el mes anterior, contra el mismo mes del año pasado?
+
+**[03:12] Carolina:** Sí, sobre todo contra el año pasado, para ver si crecimos. Eso hoy no lo hago casi nunca porque es un lío sacarlo.
+
+**[03:25] Martín:** El tema de stock también es importante, pero eso lo maneja más Diego. Diego, ¿estás?
+
+**[03:33] Diego:** Sí, perdón que entré tarde. Sí, del lado del depósito el problema es doble. Por un lado nos quedamos sin los productos que más se venden, los que más rotan, y ahí perdemos plata porque el vendedor va al cliente y no tiene para ofrecer. Y por otro lado tenemos el depósito lleno de cosas que no salen, que ocupan lugar y que a veces se nos vencen.
+
+**[04:10] Sofía:** Cuando decís "los que más rotan", ¿tienen una definición de eso? ¿Es el top 10, es por unidades, por facturación…?
+
+**[04:19] Diego:** Eh… no, la verdad que no tenemos un número fijo. Es más por intuición, uno ya sabe cuáles son. Pero estaría bueno tenerlo claro, sí.
+
+**[04:33] Sofía:** Ok, eso lo dejamos para definir. ¿Y el tema de las entregas?
+
+**[04:40] Diego:** Ahí es donde más sufrimos. Tenemos reparto propio y también terciarizamos parte. El problema es que llegamos tarde y el cliente se enoja, algunos ya nos amenazaron con comprarle a la competencia. Yo quiero poder ver qué porcentaje de pedidos estamos entregando a tiempo y cuáles se atrasan, para meterme antes de que explote.
+
+**[05:12] Sofía:** ¿Y esa información de entregas de dónde sale? ¿Está en el mismo ERP?
+
+**[05:18] Diego:** No, esa parte la maneja la empresa de logística que nos da el ruteo. Ellos nos pasan un archivo, un CSV, con el estado de cada entrega. Habría que cruzarlo con los pedidos del ERP.
+
+**[05:40] Martín:** ¿Eso se puede hacer, Sofía? ¿Juntar las dos cosas?
+
+**[05:45] Sofía:** Sí, se puede, siempre que haya un dato en común, un número de pedido que esté en los dos lados. Lo vamos a validar cuando vea los datos. Lo dejo anotado como algo a confirmar.
+
+**[06:02] Martín:** Dale. Y una cosa más, esto lo van a usar distintas personas. Yo lo quiero para tomar decisiones, más de arriba. Pero Carolina lo va a usar todo el día para el detalle fino de cada vendedor. No sé si es el mismo tablero o son dos.
+
+**[06:25] Sofía:** Buena observación. Probablemente sea una vista más ejecutiva para vos y una más operativa para Carolina, con más detalle. Lo definimos en el diseño. ¿Con qué frecuencia necesitarían que se actualicen los datos?
+
+**[06:42] Martín:** Y… lo ideal sería en vivo, ¿no? Pero no sé si es mucho lío.
+
+**[06:48] Carolina:** A mí con que esté actualizado a la mañana temprano me alcanza, la verdad. No necesito verlo minuto a minuto.
+
+**[06:57] Sofía:** Ok, esa diferencia la anoto porque cambia bastante la solución técnica. Lo dejamos a confirmar cuál es la frecuencia real que necesitan.
+
+**[07:10] Martín:** Perfecto. Mirá, para mí si esto funciona nos cambia la vida. Hoy tomamos decisiones tarde y medio a ciegas.
+
+**[07:22] Sofía:** Bien. ¿Hay algún límite de tiempo o alguna fecha para la que necesiten esto funcionando?
+
+**[07:30] Martín:** Nos gustaría tener algo para mostrar al directorio en la reunión de fin de trimestre. Pero entiendo que no va a estar todo de una. Prefiero que arranque bien con lo importante antes que tener todo a medias.
+
+**[07:50] Sofía:** Me parece muy sano ese criterio. Entonces yo propongo esto: armo un primer resumen de todo lo que hablamos y se los mando para que confirmen que entendí bien. Después de eso les paso un documento con los requerimientos ya ordenados y priorizados, separando lo que sí o sí tiene que estar en la primera versión de lo que puede venir después.
+
+**[08:15] Martín:** Dale, me parece bárbaro. Cualquier cosa Carolina te pasa la planilla de metas y Diego te consigue un ejemplo del archivo de logística.
+
+**[08:26] Carolina:** Sí, yo te paso la planilla hoy mismo.
+
+**[08:30] Diego:** Y yo te consigo un CSV de ejemplo del ruteo esta semana.
+
+**[08:36] Sofía:** Perfecto. Con eso arranco. Gracias a los tres.
+
+**[08:41] Martín:** Gracias a vos, Sofía. Quedamos.
+
+---
+
+### Notas sueltas del final (así quedaron en el chat de la llamada, sin ordenar)
+- Meta por vendedor → está en Excel, la maneja Carolina.
+- Ventas/pedidos/stock/clientes → ERP "Gestión" en SQL Server.
+- Entregas → CSV de la empresa de logística, cruzar por N° de pedido (a confirmar que el campo exista en los dos lados).
+- Ver por vendedor / por zona (Mendoza y San Juan) / comparar contra año anterior.
+- Dos perfiles de usuario: Martín (ejecutivo) y Carolina (operativo).
+- Definir: qué es "producto que más rota", frecuencia de actualización, meta de % entregas a tiempo.
+- Fecha deseada: reunión de directorio de fin de trimestre.

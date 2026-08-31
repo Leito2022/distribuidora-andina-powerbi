@@ -1,0 +1,128 @@
+================================================================================
+PRIORIZACION DE REQUERIMIENTOS - MVP vs. FASE 2
+Proyecto: Dashboard comercial y de logistica - Distribuidora Andina S.A.
+Base: documento de requerimientos funcionales (02)
+Estado: propuesta para validacion del cliente
+================================================================================
+
+ADVERTENCIA PREVIA
+
+El alcance de la primera version figura en el documento de requerimientos como
+[PENDIENTE DE CONFIRMAR]. Lo que sigue es UNA PROPUESTA DE PRIORIZACION NUESTRA,
+NO UN ACUERDO CERRADO CON EL CLIENTE. Debe presentarse como tal y ser validada
+por Martin.
+
+CRITERIO APLICADO (explicito, para poder discutirlo)
+
+  1. Resuelve un dolor que el cliente nombro como concreto y cuantificado.
+  2. No depende de una definicion pendiente para poder construirse.
+  3. Usa una fuente de datos confirmada y accesible.
+
+
+--------------------------------------------------------------------------------
+DEBE TENER (MVP)
+--------------------------------------------------------------------------------
+
+VENTAS CONTRA META POR VENDEDOR
+  Es el unico dolor con costo medido en la reunion: una hora diaria de Carolina
+  mas errores de copiado; es lo que se elimina el primer dia.
+
+CRUCE AUTOMATICO PLANILLA DE METAS <-> VENTAS DEL ERP
+  Sin esto no existe el MVP: es el motor del punto anterior, no un accesorio.
+
+SEMAFORO DE CUMPLIMIENTO DE META CON MARGEN DE REACCION DENTRO DEL MES
+  Martin lo pidio literalmente ("darme cuenta a tiempo, no el dia 30"); es la
+  razon por la que pidio el tablero.
+
+FILTRO POR VENDEDOR
+  Pedido explicitamente por Martin y necesidad central del uso diario de
+  Carolina.
+
+FILTRO POR ZONA (MENDOZA / SAN JUAN)
+  Pedido explicitamente, y es un atributo que ya vive en el ERP: costo de
+  implementacion bajo.
+
+DRILL DEL TOTAL AGREGADO AL DETALLE POR VENDEDOR
+  Es lo que permite que un mismo tablero sirva al uso ejecutivo y al operativo
+  mientras no este decidido si son uno o dos.
+
+VISTA DE PRODUCTOS SIN STOCK / STOCK EN CERO
+  Es el subconjunto del eje de stock que NO depende de definir "producto que mas
+  rota": stock cero es stock cero.
+
+COMPARACION CONTRA EL MISMO PERIODO DEL ANO ANTERIOR
+  Carolina la priorizo explicitamente.
+  CONDICIONAL: entra al MVP solo si el ERP tiene 24 meses de historico; si no,
+  cae a Fase 2 automaticamente.
+
+
+--------------------------------------------------------------------------------
+PODRIA TENER (FASE 2)
+--------------------------------------------------------------------------------
+
+EJE COMPLETO DE ENTREGAS (% A TIEMPO, PEDIDOS ATRASADOS)
+  No es que valga menos: su factibilidad depende de que exista el N. de pedido
+  en ambas fuentes, y eso todavia no se valido. Comprometerlo en V1 seria
+  comprometer algo que puede no ser posible.
+
+SEMAFORO DEL KPI DE ENTREGAS
+  Sin meta acordada de % a tiempo, el numero se puede mostrar pero no se puede
+  evaluar contra nada.
+
+RANKING DE PRODUCTOS DE MAYOR ROTACION Y ALERTAS DE QUIEBRE
+  Bloqueado por definicion de negocio: Diego reconocio que hoy se maneja por
+  intuicion y no hay criterio (top 10? unidades o facturacion?).
+
+DETECCION DE SOBRESTOCK / PRODUCTOS SIN SALIDA
+  Mismo bloqueo: falta el umbral que separa "rota poco" de "no sale".
+
+SEPARACION EN DOS TABLEROS (EJECUTIVO Y OPERATIVO)
+  Quedo explicitamente para la etapa de diseno; hasta entonces, un tablero con
+  drill cubre ambos usos sin cerrar la decision por adelantado.
+
+ACTUALIZACION EN VIVO / NEAR-REAL-TIME
+  Carolina, que es quien mas lo usa, dijo que con la manana le alcanza.
+  Construir streaming para un caso de uso no confirmado es gasto anticipado.
+
+FILTRO POR PRODUCTO O CATEGORIA
+  No fue pedido; es previsible que haga falta cuando entre el eje de stock, asi
+  que su lugar natural es junto con el.
+
+FILTRO POR CLIENTE O TIPO DE COMERCIO
+  No se converso en absoluto. Entra como candidato a relevar, no como
+  requerimiento.
+
+PREGUNTAS SOBRE CARTERA DE CLIENTES (PERDIDOS, FRECUENCIA DE COMPRA)
+  El dato esta en el ERP, pero nadie lo pidio. Vale proponerlo, no asumirlo.
+
+ACCESO DE VENDEDORES CON VISIBILIDAD RESTRINGIDA A SUS PROPIOS NUMEROS
+  Requiere definir permisos por rol, tema que no se toco y que arrastra
+  decisiones de seguridad.
+
+COMPARACION CONTRA EL MES ANTERIOR
+  La propuso Sofia, no el cliente; el cliente priorizo la interanual sin
+  descartar esta.
+
+
+--------------------------------------------------------------------------------
+LO QUE ESTA PRIORIZACION DEJA EN EVIDENCIA
+--------------------------------------------------------------------------------
+
+El MVP propuesto se apoya CASI ENTERAMENTE EN EL EJE DE VENTAS. No es un
+descuido: es la consecuencia de que los ejes de stock y entregas tengan sus
+definiciones abiertas.
+
+Traducido a un mensaje para Martin:
+
+  "Si en la reunion de directorio queres mostrar los tres ejes y no solo
+  ventas, necesitamos cerrar antes tres definiciones: criterio de rotacion,
+  umbral de sobrestock y meta de entregas a tiempo. Ninguna requiere trabajo
+  tecnico nuestro - son decisiones de negocio de ustedes, y de eso depende
+  cuanto entra en la primera version."
+
+Eso convierte los pendientes en una palanca de negociacion de alcance en vez de
+en una lista de excusas.
+
+================================================================================
+Fin del documento
+================================================================================

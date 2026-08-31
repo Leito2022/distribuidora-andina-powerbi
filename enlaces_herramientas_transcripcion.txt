@@ -1,0 +1,21 @@
+# Enlaces de herramientas de transcripción (M2-C2)
+
+> 📌 **Acción para producción:** poner estos links en la **plataforma del curso** (recursos de la clase M2-C2) para que los alumnos puedan descargar/acceder a las herramientas.
+> Se mencionan en la clase "Cómo grabar y resumir reuniones automáticamente", organizados por escenario.
+
+## 1. Videollamada → transcripción nativa
+- **Google Meet** — https://meet.google.com/
+- **Microsoft Teams** — https://www.microsoft.com/microsoft-teams
+- **Zoom** — https://zoom.us/download
+
+## 2. Asistentes de reunión dedicados (bot que se une, mejor español)
+- **tl;dv** — https://tldv.io/
+- **Fireflies.ai** — https://fireflies.ai/
+- **Fathom** — https://fathom.video/
+
+## 3. Presencial / audio suelto → transcripción con IA
+- **Buzz (Whisper Desktop)** — https://github.com/chidiwilliams/buzz
+- **OpenAI Whisper (GitHub)** — https://github.com/openai/whisper
+- **Notta** — https://www.notta.ai/
+
+> Recordatorio del mensaje de la clase: la herramienta de transcripción es **intercambiable y varias son gratis**; el valor lo agrega Claude al estructurar el texto crudo.

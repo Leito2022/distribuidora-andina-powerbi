@@ -1,0 +1,98 @@
+table Dim_Calendario
+	lineageTag: eb86f2b1-145f-43df-a4db-5c8812110fad
+	dataCategory: Time
+
+	column Date
+		isUnique
+		formatString: General Date
+		lineageTag: 02fceb17-19bb-4194-bb7d-51413737595c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Anio
+		formatString: 0
+		lineageTag: 942357bd-04f8-4d80-b7b1-82b1c7239816
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Anio]
+
+		annotation SummarizationSetBy = Automatic
+
+	column NroMes
+		formatString: 0
+		lineageTag: a3b8ae26-8d75-453b-813a-c830ab589039
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [NroMes]
+
+		annotation SummarizationSetBy = Automatic
+
+	column NombreMes
+		lineageTag: 94bafdc0-3251-432c-b292-ab82af5bc66c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [NombreMes]
+
+		annotation SummarizationSetBy = Automatic
+
+	column AnioMes
+		formatString: 0
+		lineageTag: 77514189-6125-4ffa-b5ae-2e2545de860a
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [AnioMes]
+
+		annotation SummarizationSetBy = Automatic
+
+	column PrimerDiaMes
+		formatString: General Date
+		lineageTag: 4644af8f-3464-4c34-810f-3fc25ac78626
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [PrimerDiaMes]
+
+		annotation SummarizationSetBy = Automatic
+
+	column EsDiaHabil
+		formatString: 0
+		lineageTag: 8a4d6068-853c-42b7-a081-b0ec082064e6
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [EsDiaHabil]
+
+		annotation SummarizationSetBy = Automatic
+
+	/// NUEVA (hoja Resumen Comercial). Nombre de mes en español + año, para el slicer unico de periodo. Ordenada cronologicamente via sortByColumn en vez de alfabeticamente.
+	column MesAnio
+		lineageTag: 6b8d0f2a-3c5e-4a7b-9d1f-6a2c4e8b0d78
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MesAnio]
+		sortByColumn: AnioMes
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Calendario = calculated
+		mode: import
+		source = ```
+				
+				VAR Base = CALENDAR(DATE(YEAR(MIN(fact_entregas[FechaEntrega])),1,1), DATE(YEAR(MAX(fact_entregas[FechaEntrega])),12,31))
+				RETURN
+				ADDCOLUMNS(
+				    Base,
+				    "Anio",         YEAR([Date]),
+				    "NroMes",       MONTH([Date]),
+				    "NombreMes",    FORMAT([Date], "MMMM"),
+				    "AnioMes",      YEAR([Date]) * 100 + MONTH([Date]),
+				    "MesAnio",      SWITCH(MONTH([Date]), 1,"Enero",2,"Febrero",3,"Marzo",4,"Abril",5,"Mayo",6,"Junio",7,"Julio",8,"Agosto",9,"Septiembre",10,"Octubre",11,"Noviembre",12,"Diciembre") & " " & YEAR([Date]),
+				    "PrimerDiaMes", DATE(YEAR([Date]), MONTH([Date]), 1),
+				    "EsDiaHabil",   IF(WEEKDAY([Date], 2) <= 5, 1, 0)
+				)
+				 
+				```
+
+	annotation PBI_Id = 937e84236c8e491394d6a0f2fd2e6e79
+

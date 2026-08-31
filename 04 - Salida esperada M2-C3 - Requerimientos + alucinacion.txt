@@ -1,0 +1,74 @@
+# Salida esperada — M2-C3 (Requerimientos funcionales + demo de alucinación)
+
+> Este archivo tiene DOS partes:
+> **A)** cómo debería quedar el documento de requerimientos bien hecho.
+> **B)** el ejemplo de ALUCINACIÓN que pide la nota de producción de M2-C3, listo para mostrar en cámara. Es el momento de más valor pedagógico de la clase: la IA acelera, pero el criterio del analista es lo que evita meter datos inventados en un documento que firma el cliente.
+
+---
+
+## PARTE A — Documento de requerimientos funcionales (versión correcta)
+
+### 1. Objetivo de negocio
+Dar visibilidad diaria y autónoma del desempeño comercial y logístico para tomar decisiones a tiempo (durante el mes, no a fin de mes), sobre tres frentes: cumplimiento de metas de venta, control de stock y cumplimiento de entregas.
+
+### 2. Usuarios
+- **Martín Rossi (Gerente Comercial)** — uso ejecutivo, mirada diaria de alto nivel ("¿llegamos al número del mes?").
+- **Carolina Núñez (Supervisora de Ventas)** — uso operativo intensivo, seguimiento fino por vendedor. Frecuencia: diaria, a primera hora.
+- **Diego Ferreyra (Depósito/Logística)** — seguimiento de stock y entregas.
+
+### 3. Preguntas de negocio que debe responder
+- ¿Cómo venimos contra la meta del mes, en total y por vendedor?
+- ¿Qué vendedores están por debajo de su meta y necesitan atención ahora?
+- ¿Cómo evoluciona la venta por zona (Mendoza / San Juan) y contra el año anterior?
+- ¿De qué productos de alta rotación estamos por quedarnos sin stock?
+- ¿Qué stock inmovilizado (sin salida) tenemos ocupando depósito?
+- ¿Qué porcentaje de pedidos estamos entregando a tiempo y cuáles se atrasan?
+
+### 4. Fuentes de datos disponibles
+- ERP "Gestión" (SQL Server): ventas, pedidos, stock, clientes, vendedores.
+- Excel de metas mensuales por vendedor (manual — Carolina).
+- CSV del sistema de ruteo tercerizado (estado de entregas). **[PENDIENTE DE CONFIRMAR]** que exista un N° de pedido común para cruzarlo con el ERP.
+
+### 5. Filtros y niveles de detalle necesarios
+- Por vendedor, por zona (Mendoza / San Juan), por período.
+- Comparación contra mes anterior y contra mismo período del año anterior.
+- Dos niveles de agregación: ejecutivo (totales) y operativo (por vendedor).
+
+### 6. Criterios de éxito
+- Carolina deja de hacer la comparación manual diaria (hoy ~1 h/día).
+- Se detecta a mitad de mes (no a fin de mes) a los vendedores por debajo de meta.
+- Se reduce el quiebre de stock de productos de alta rotación. **[PENDIENTE DE CONFIRMAR]** la definición de "alta rotación".
+- Mejora del % de entregas a tiempo. **[PENDIENTE DE CONFIRMAR]** la meta objetivo (no se definió un número en la reunión).
+
+**Otros [PENDIENTE DE CONFIRMAR]:** frecuencia de actualización (¿en vivo vs. diaria a la mañana?); cifra de crecimiento del año anterior usada como base de comparación.
+
+---
+
+## PARTE B — El ejemplo de ALUCINACIÓN (para mostrar en cámara) 🎯
+
+**La idea:** primero mostrás una versión donde Claude "se pasó de listo" y completó huecos con datos que NADIE dijo en la reunión. Después mostrás cómo lo detectás comparando contra la transcripción.
+
+### Cómo provocarla en vivo (opcional)
+Pedile a Claude el documento **sin** la regla del `[PENDIENTE DE CONFIRMAR]` (o agregá: *"completá todos los campos con valores concretos, no dejes nada pendiente"*). Tiende a inventar cosas como estas 👇
+
+### Ejemplo de fragmento ALUCINADO (mostrar en rojo en el PPT)
+> **6. Criterios de éxito**
+> - ✅ Alcanzar un **95% de pedidos entregados a tiempo**.  ← ❌ **INVENTADO**
+> - ✅ Crecer un **15% interanual** en ventas.  ← ❌ **INVENTADO**
+> - ✅ Mantener en stock permanente el **top 10 de productos** por rotación.  ← ❌ **INVENTADO**
+
+### Por qué está mal (el punto de la clase)
+Ninguno de esos tres números aparece en la transcripción:
+- Diego dijo que quería ver el % de entregas a tiempo, **pero nunca dijo 95%**.
+- Martín dijo "crecimos bastante el año pasado", **nunca dijo 15%**.
+- Diego dijo "los que más rotan", y cuando Sofía preguntó, respondió textualmente *"no tenemos un número fijo"*. **El "top 10" lo inventó la IA.**
+
+### El aprendizaje para el alumno
+> Una alucinación en un documento de requerimientos es peligrosa: el cliente lo lee, ve un "95%", asume que ustedes se comprometieron a eso, y ya tenés un problema de alcance que no acordaste nunca.
+> Por eso la regla de oro: **todo lo no dicho se marca `[PENDIENTE DE CONFIRMAR]`, no se completa.** La IA redacta rápido; vos validás contra la fuente antes de que salga de tu compu.
+
+### Cómo detectarla (mostrar el método, no solo el error)
+1. Tomá cada cifra/afirmación concreta del documento.
+2. Buscala (Ctrl+F) en la transcripción original.
+3. Si no está textual → es un supuesto → va a `[PENDIENTE DE CONFIRMAR]`.
+   *Tip: incluso podés pedirle a Claude "señalá qué afirmaciones de este documento NO están respaldadas literalmente por la transcripción". Se autoaudita bastante bien.*

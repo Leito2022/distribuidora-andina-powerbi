@@ -1,0 +1,40 @@
+table dim_vendedor
+	lineageTag: 6c2ab8f7-5429-4163-9c59-f256771dce58
+
+	column VendedorKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 95062f52-1fea-400f-9fce-ae645f8194c8
+		summarizeBy: none
+		sourceColumn: VendedorKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Vendedor
+		dataType: string
+		lineageTag: 56b72e6f-c80c-4047-aca3-5f5f19c8153a
+		summarizeBy: none
+		sourceColumn: Vendedor
+
+		annotation SummarizationSetBy = Automatic
+
+	column ZonaVendedor
+		dataType: string
+		lineageTag: e48bc149-a6bf-401a-8b76-e395407d91d7
+		summarizeBy: none
+		sourceColumn: ZonaVendedor
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_vendedor = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("localhost", "Andina", [Query = "SELECT#(lf)    v.id_vendedor AS VendedorKey,#(lf)    v.nombre      AS Vendedor,#(lf)    v.zona        AS ZonaVendedor#(lf)FROM dbo.vendedores v", CreateNavigationProperties = false])
+				in
+				  Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

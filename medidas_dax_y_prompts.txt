@@ -1,0 +1,146 @@
+# Medidas DAX y prompts de demo — Módulo 5 (modelo Andina)
+
+> Para no improvisar en cámara. Claude ya está **conectado al modelo abierto** por el MCP
+> (M5-C1), así que usa los nombres reales de las tablas y puede crear las medidas directo
+> en el modelo, pidiendo confirmación. Estas son las salidas de referencia — validá siempre
+> contra un número conocido.
+>
+> **Número de control del caso: facturación total = 7.700.600.**
+
+## M5-C2 · Generar medidas DAX
+
+**Nivel 1 — simple.** Pregunta: *"Necesito una medida de ventas totales y otra con la cantidad de pedidos."*
+```dax
+Ventas = SUM ( Fact_Ventas[Importe] )
+
+Pedidos = DISTINCTCOUNT ( Fact_Ventas[ID_Pedido] )
+```
+
+**Nivel 2 — con filtro (CALCULATE).** Pregunta: *"¿Cuántas entregas llegaron a tiempo?"*
+```dax
+Entregas a Tiempo =
+CALCULATE (
+    COUNTROWS ( Fact_Entregas ),
+    Dim_Estado_Entrega[Es_A_Tiempo] = 1
+)
+```
+> Punto pedagógico: pedile a Claude que **explique qué hace `CALCULATE`** para quien recién arranca con DAX.
+
+**Nivel 3 — inteligencia de tiempo.** Pregunta: *"Dame las ventas del mismo período del año anterior y la variación porcentual."*
+```dax
+Ventas Año Anterior =
+CALCULATE ( [Ventas], DATEADD ( Dim_Calendario[Fecha], -1, YEAR ) )
+
+Var. Interanual % =
+DIVIDE ( [Ventas] - [Ventas Año Anterior], [Ventas Año Anterior] )
+```
+> ⚠️ Requiere que `Dim_Calendario` esté marcada como **tabla de fechas** (se hizo en M5-C1).
+> Era el pedido explícito de Carolina en el Discovery: cierra el arco del caso.
+
+**Variantes rápidas (mostrar velocidad de iteración):**
+- *"Ahora la misma pero acumulada en el año."* → `TOTALYTD ( [Ventas], Dim_Calendario[Fecha] )`
+- *"Ahora mostrámelo como diferencia absoluta en vez de porcentaje."* → `[Ventas] - [Ventas Año Anterior]`
+- *"Ahora una versión que compare solo hasta el mismo día del mes"* (julio 2026 está incompleto: los datos cortan el 20).
+
+---
+
+## M5-C3 · Optimizar medidas (caso antes/después)
+
+**La "medida problema" (deliberadamente ineficiente) — prepararla en el `.pbix`:**
+```dax
+Ventas Alta Rotacion (LENTA) =
+SUMX (
+    Fact_Ventas,
+    IF (
+        RELATED ( Dim_Producto[Flag_Alta_Rotacion] ) = TRUE (),
+        Fact_Ventas[Cantidad] * RELATED ( Dim_Producto[Precio_Lista_Actual] ),
+        0
+    )
+)
+```
+Por qué es lenta: itera **fila por fila** con `SUMX` sobre toda la tabla de detalle, hace `RELATED` en cada fila y **recalcula** `cantidad × precio` cuando ese valor ya existe pre-calculado en la columna `Importe`.
+
+**Prompt de diagnóstico** (ya no hace falta pegarle la medida: la lee del modelo):
+```
+Mirá la medida "Ventas Alta Rotacion (LENTA)" de mi modelo y hacé tres cosas:
+1) Explicá qué hace paso a paso.
+2) Identificá los cuellos de botella de rendimiento.
+3) Proponé una versión reescrita más eficiente, explicando qué cambiaste y por
+   qué es más rápida.
+```
+
+**Versión optimizada (a lo que debería llegar Claude):**
+```dax
+Ventas Alta Rotacion =
+CALCULATE (
+    SUM ( Fact_Ventas[Importe] ),
+    Dim_Producto[Flag_Alta_Rotacion] = TRUE ()
+)
+```
+Por qué es más rápida: usa el motor de agregación (`SUM` sobre una columna ya calculada) más un filtro de `CALCULATE`, en vez de una iteración fila por fila. Mismo resultado, mucho menos trabajo.
+
+> Validación (mensaje de marca): confirmá con **DAX Studio** que la versión optimizada tarda menos — *"no le creas a la IA solo por su palabra, medilo"*. Andina es chica (339 líneas): si la diferencia no se nota, aclaralo o usá un dataset con más filas.
+
+**Checklist de rendimiento (Claude puede recordarlo):** medida > columna calculada cuando alcanza · relaciones activas simples, 1 → * y en un solo sentido · evitar bidireccionalidad innecesaria · evitar `FILTER` cuando hay una función más directa.
+
+---
+
+## M5-C4 · Desarrollo del tablero
+
+Insumos: la **imagen de referencia del tablero** generada en el Módulo 3 (con ChatGPT) + los **KPIs priorizados de M2-C4** como hoja de ruta.
+
+**Prompt de duda de configuración de visual:**
+> *"¿Qué tipo de visual de Power BI se ajusta mejor a este KPI de comparación entre categorías, considerando las columnas que tiene mi modelo?"*
+
+**Checklist final:**
+> *"Dame un checklist para revisar este dashboard antes de darlo por terminado: medidas correctas, formato de números, filtros aplicados y coherencia con el diseño acordado."*
+
+> ⚠️ **El límite del MCP:** modela el dataset (tablas, relaciones, medidas, jerarquías) pero **no dibuja las páginas ni los visuales**.
+>
+> 👉 **Es un límite del MCP, no de Claude.** Con el proyecto guardado como PBIP, Claude sí construye el reporte. Los prompts de ese camino están abajo.
+
+---
+
+## M5-C4 · Camino B — que Claude construya el tablero (PBIP + Claude Code)
+
+**Preparación (una sola vez):**
+
+1. En Power BI Desktop, *Archivo → Opciones y configuración → Opciones → Características de vista previa*: tildar **"Power BI Project (.pbip) save option"** y **"Store reports using enhanced metadata format (PBIR)"**.
+2. *Guardar como → Power BI Project* en una carpeta **local y de ruta corta**: `C:\Andina`. Nada de OneDrive, SharePoint ni Google Drive.
+3. **Cerrar Power BI Desktop.** No se entera de los cambios externos y te los pisa al guardar.
+4. Opcional pero muy recomendable: `git init` en la carpeta, para poder volver atrás con un comando.
+5. Abrir una terminal parada en `C:\Andina` y ejecutar `claude`.
+
+**Prompt 1 — que explore antes de tocar:**
+> *"Esta carpeta es un proyecto de Power BI en formato PBIP. Explorá la estructura y explicame qué hay en `Andina.Report` y en `Andina.SemanticModel`. Decime qué medidas existen en el modelo y qué páginas tiene hoy el reporte."*
+
+**Prompt 2 — construir la página:**
+> *"Tomá el mockup y la lista de KPIs que te paso y creá una página nueva llamada «Resumen Comercial» en el reporte:*
+> - *Arriba: tarjetas de KPI con Ventas, Unidades y Ticket Promedio.*
+> - *Al medio: un gráfico de líneas de Ventas por mes.*
+> - *Abajo: una tabla de detalle por Vendedor y Categoría.*
+>
+> *Usá SOLO medidas y columnas que ya existan en el modelo semántico; si falta alguna, avisame antes de inventarla. Respetá los esquemas JSON de PBIR de cada archivo."*
+
+Las dos últimas instrucciones no son decoración: **"usá solo lo que existe"** evita que invente una medida y el visual salga vacío, y **"respetá los esquemas"** lo ata a la documentación pública de Microsoft.
+
+**Prompt 3 — iterar.** El ciclo es: cerrar Power BI → pedir el ajuste → reabrir el `.pbip`.
+> *"Agrandá las tarjetas de KPI y ponelas en una sola fila."*
+> *"Cambiá el gráfico de líneas por uno de áreas y ordená la tabla de detalle por Ventas descendente."*
+
+**Prompt 4 — cuando el informe no abre:**
+> *"Al abrir el proyecto, Power BI dice que hay un error en este archivo: [pegar la ruta y el mensaje]. Revisalo contra el esquema JSON de PBIR y corregilo."*
+
+**Dónde mirar los esquemas:** cada archivo JSON declara su `$schema` en la primera línea; están publicados en <https://github.com/microsoft/json-schemas/tree/main/fabric/item/report/definition>.
+
+### Si algo falla
+
+| Síntoma | Causa habitual | Solución |
+|---|---|---|
+| El informe no abre | JSON fuera del esquema | Power BI indica el archivo; pasáselo a Claude (o volvé atrás con Git) |
+| El visual sale vacío | Referencia una medida o columna que no existe | Volvé al camino A y pedile al MCP que la cree |
+| No veo los cambios | Power BI seguía abierto | Cerrar y reabrir el `.pbip` |
+
+> ⚠️ **Regla de oro:** que Claude escriba el visual no significa que el número esté bien. Validá siempre contra un número conocido (en Andina, ventas de julio 2026 ≈ $457.500).
+>
+> PBIP y PBIR estaban en **vista previa** al momento de armar este material: verificá los nombres de las casillas si algo no aparece.

@@ -1,0 +1,100 @@
+# Prompts listos para pegar — Módulo 2
+
+> Tenés estos 3 prompts guardados para copiar/pegar en cámara sin escribir a mano.
+> El flujo ideal es hacerlos en el **mismo hilo** (o dentro del Proyecto "NEXT GEN DATA ANALYST" creado en M1-C1), así Claude conserva el contexto de la reunión entre una clase y la otra.
+
+---
+
+## PROMPT 1 — Resumen estructurado de la reunión (clase M2-C2)
+
+> Antes de este prompt: pegar la transcripción cruda (archivo `01`).
+
+```
+Actuá como un Data Analyst senior que acaba de terminar una reunión de
+relevamiento (Discovery) para un proyecto de dashboard.
+
+Te paso la transcripción cruda de la reunión. Generá un resumen estructurado
+con EXACTAMENTE estas 4 secciones:
+
+1. DECISIONES TOMADAS
+2. DUDAS ABIERTAS / A CONFIRMAR
+3. COMPROMISOS Y RESPONSABLES (quién se comprometió a qué)
+4. PRÓXIMOS PASOS
+
+Reglas importantes:
+- Separá claramente lo que el cliente pidió LITERALMENTE de cualquier
+  interpretación tuya. Si algo es una interpretación, marcalo como "(interpretación)".
+- No inventes datos, cifras ni acuerdos que no estén en la transcripción.
+- Sé conciso y usá viñetas.
+
+Transcripción:
+[pegar acá la transcripción del archivo 01]
+```
+
+---
+
+## PROMPT 2 — Documento de requerimientos funcionales (clase M2-C3)
+
+> En el mismo hilo, después de tener el resumen.
+
+```
+Perfecto. Ahora convertí ese resumen en un DOCUMENTO DE REQUERIMIENTOS
+FUNCIONALES para el dashboard, completando estos 6 campos:
+
+1. OBJETIVO DE NEGOCIO (por qué se necesita el dashboard)
+2. USUARIOS (quién lo usa y con qué frecuencia)
+3. PREGUNTAS DE NEGOCIO QUE DEBE RESPONDER (preguntas concretas, no gráficos)
+4. FUENTES DE DATOS DISPONIBLES (tablas, sistemas, planillas)
+5. FILTROS Y NIVELES DE DETALLE NECESARIOS
+6. CRITERIOS DE ÉXITO (cómo sabremos que el dashboard funciona)
+
+Regla crítica: todo lo que NO haya quedado explícito y confirmado en la
+reunión, marcalo con la etiqueta [PENDIENTE DE CONFIRMAR]. No completes
+huecos inventando información: es preferible dejar el campo marcado como
+pendiente antes que suponer.
+```
+
+### Segundo prompt de la misma clase — Priorización MVP vs. Fase 2
+
+```
+Ahora priorizá los requerimientos en dos grupos:
+
+- DEBE TENER (MVP): lo mínimo indispensable para la primera versión.
+- PODRÍA TENER (Fase 2): lo que aporta valor pero puede esperar.
+
+Justificá en una línea por qué cada cosa cae en MVP o en Fase 2.
+```
+
+---
+
+## PROMPT 3 — Extracción de KPIs (clase M2-C4)
+
+> En el mismo hilo, después de tener resumen + requerimientos.
+
+```
+Con el resumen y los requerimientos que ya generamos, identificá los
+OBJETIVOS DE NEGOCIO de este proyecto (explícitos e implícitos).
+
+Para CADA objetivo, proponé 2 o 3 KPIs candidatos. Devolvémelo como una tabla
+con estas columnas:
+
+| Objetivo | KPI | Fórmula conceptual | Frecuencia sugerida | Fuente de datos |
+
+Reglas:
+- La fórmula es conceptual (ej. "ventas del mes / meta del mes"), no DAX todavía.
+- Si un KPI depende de un dato que quedó como [PENDIENTE DE CONFIRMAR]
+  (por ejemplo la meta de entregas a tiempo o la definición de "producto
+  que más rota"), indicá esa dependencia en la fila.
+```
+
+### Segundo prompt de la misma clase — KPIs de resultado vs. de proceso
+
+```
+Ahora clasificá cada KPI en:
+
+- KPI DE RESULTADO (mide el "qué" logramos: ej. ventas totales)
+- KPI DE PROCESO (mide el "cómo" trabajamos: ej. % de entregas a tiempo)
+
+Explicá en una frase por qué esta separación ayuda a diseñar un tablero
+ejecutivo (resultado) y uno operativo (proceso).
+```

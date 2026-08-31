@@ -1,0 +1,147 @@
+================================================================================
+OBJETIVOS DE NEGOCIO Y KPIs CANDIDATOS
+Proyecto: Dashboard comercial y de logistica - Distribuidora Andina S.A.
+Base: minuta de relevamiento (01) + requerimientos funcionales (02) +
+      priorizacion MVP (03)
+Estado: propuesta para validacion del cliente
+================================================================================
+
+NOTA DE LECTURA
+Los objetivos 4, 5 y 6 son INTERPRETACIONES nuestras: no fueron enunciados como
+objetivos en la reunion. Conviene presentarlos como pregunta ("leimos bien que
+esto tambien les importa?") y no como hallazgo.
+Todo KPI marcado con [PENDIENTE DE CONFIRMAR] NO ES CONSTRUIBLE hasta cerrar la
+definicion que se indica en su fila.
+
+
+--------------------------------------------------------------------------------
+OBJETIVOS IDENTIFICADOS
+--------------------------------------------------------------------------------
+
+EXPLICITOS (dichos en la reunion)
+
+  1. Que los vendedores lleguen a la meta / vender mas.
+  2. Controlar el stock (no quebrar lo que rota, no acumular lo que no sale).
+  3. Mejorar el cumplimiento de entregas.
+
+IMPLICITOS (interpretacion)
+
+  4. Eliminar el trabajo manual de consolidacion.
+     Carolina describio una hora diaria de copiado con errores. Nadie lo llamo
+     "objetivo", pero es el unico dolor con costo medible de toda la reunion.
+
+  5. Adelantar el momento de la decision.
+     Martin no pidio mas informacion: pidio enterarse antes ("no el dia 30",
+     "meterme antes de que explote"). Es un objetivo de oportunidad, no de
+     contenido.
+
+  6. Retener clientes en riesgo.
+     Diego menciono que algunos amenazaron con irse a la competencia. Es la
+     consecuencia economica del objetivo 3, y conviene separarla porque se mide
+     distinto.
+
+
+--------------------------------------------------------------------------------
+TABLA DE KPIs
+--------------------------------------------------------------------------------
+
+| Objetivo | KPI | Formula conceptual | Frecuencia | Fuente de datos |
+|---|---|---|---|---|
+| 1. Cumplimiento de meta de ventas | % de cumplimiento de meta por vendedor | Ventas acumuladas del mes por vendedor / meta mensual del vendedor | Diaria | ERP (ventas) + Excel de metas |
+| 1. Cumplimiento de meta de ventas | Proyeccion de cierre de mes | (Ventas acumuladas / dias habiles transcurridos) x dias habiles del mes | Diaria | ERP (ventas). [PENDIENTE DE CONFIRMAR] granularidad temporal y calendario de dias habiles |
+| 1. Cumplimiento de meta de ventas | Variacion interanual de ventas | (Ventas del periodo - ventas del mismo periodo del ano anterior) / ventas del ano anterior | Mensual | ERP. [PENDIENTE DE CONFIRMAR] profundidad del historico: exige 24 meses |
+| 2. Control de stock | Productos con stock en cero | Cantidad de SKUs con stock disponible = 0 | Diaria | ERP (stock) |
+| 2. Control de stock | % de quiebre en productos de alta rotacion | SKUs de alta rotacion sin stock / total de SKUs de alta rotacion | Diaria | ERP. [PENDIENTE DE CONFIRMAR] NO EXISTE DEFINICION DE "ALTA ROTACION" (top 10? unidades o facturacion? en que ventana?). El KPI no es construible hasta cerrarla |
+| 2. Control de stock | Productos sin movimiento | SKUs sin salidas en los ultimos N dias / total de SKUs con stock | Semanal | ERP. [PENDIENTE DE CONFIRMAR] no se definio el umbral N ni el criterio de "sin salida" |
+| 3. Cumplimiento de entregas | % de entregas a tiempo | Pedidos entregados dentro del plazo / total de pedidos entregados | Diaria | CSV de ruteo + ERP. [PENDIENTE DE CONFIRMAR] doble: (a) no esta definido que es "a tiempo"; (b) el cruce depende de que exista el N. de pedido en ambas fuentes |
+| 3. Cumplimiento de entregas | Pedidos atrasados en curso | Cantidad de pedidos no entregados cuya fecha comprometida ya vencio | Diaria | CSV de ruteo + ERP. Misma dependencia del cruce |
+| 3. Cumplimiento de entregas | Brecha contra objetivo de entregas | % de entregas a tiempo - meta acordada | Diaria | [PENDIENTE DE CONFIRMAR] NO SE MENCIONO NINGUN VALOR OBJETIVO. Sin la meta este KPI no existe: el % se puede mostrar, pero no semaforizar |
+| 4. Eliminar consolidacion manual (interpretacion) | Tiempo de consolidacion manual | Minutos diarios dedicados a cruzar metas contra ventas a mano | Mensual | Medicion externa al sistema. Linea de base declarada: ~1 hora diaria (Carolina) |
+| 4. Eliminar consolidacion manual (interpretacion) | Discrepancias entre tablero y ERP | Registros con diferencia entre el tablero y la consulta directa al ERP / total auditado | Semanal (durante estabilizacion) | ERP + tablero |
+| 5. Adelantar la decision (interpretacion) | Dias de anticipacion en la deteccion del desvio | Dia del mes en que se detecta el desvio contra meta (promedio) | Mensual | ERP + Excel de metas. Hoy la referencia declarada es "el dia 30" |
+| 5. Adelantar la decision (interpretacion) | Frescura del dato | Tiempo transcurrido entre la ultima actualizacion y el momento de consulta | Continua | Proceso de carga. [PENDIENTE DE CONFIRMAR] la frecuencia de actualizacion no esta definida (Martin: en vivo / Carolina: temprano a la manana) |
+| 6. Retener clientes en riesgo (interpretacion) | Clientes con entregas atrasadas recurrentes | Clientes con N o mas entregas fuera de plazo en el periodo | Semanal | CSV de ruteo + ERP (clientes). Depende del cruce y del umbral N, ambos sin definir |
+| 6. Retener clientes en riesgo (interpretacion) | Concentracion de atrasos por zona o transportista | Pedidos atrasados agrupados por zona / por tipo de reparto | Semanal | CSV de ruteo. [PENDIENTE DE CONFIRMAR] no se aclaro si el CSV cubre el reparto propio o solo el tercerizado |
+
+
+--------------------------------------------------------------------------------
+LECTURA DE LA TABLA
+--------------------------------------------------------------------------------
+
+De los 15 KPIs candidatos, SOLO 6 SON CONSTRUIBLES HOY sin cerrar ninguna
+definicion pendiente - y cinco de ellos pertenecen al eje de ventas. Es
+exactamente el mismo patron que aparecio en la priorizacion del MVP, ahora
+expresado en numeros.
+
+Un detalle que vale marcar: los KPIs de los objetivos 4 y 5 no se miden dentro
+del tablero, se miden SOBRE el tablero. Son indicadores de que el proyecto
+funciono, no metricas del negocio. Mezclarlos en la misma vista suele confundir
+al usuario.
+
+
+--------------------------------------------------------------------------------
+CLASIFICACION: KPI DE RESULTADO vs. KPI DE PROCESO
+--------------------------------------------------------------------------------
+
+KPIs DE RESULTADO (miden el QUE logramos)
+
+| KPI | Obj. | Por que es de resultado |
+|---|---|---|
+| % de cumplimiento de meta por vendedor | 1 | Es el marcador final del mes: dice si se llego, no como |
+| Variacion interanual de ventas | 1 | Compara desempeno consumado contra un periodo cerrado |
+| % de entregas a tiempo | 3 | Es el saldo acumulado del servicio prestado |
+| Brecha contra objetivo de entregas | 3 | Mide distancia a una meta de desempeno. BLOQUEADO: no hay meta |
+| Tiempo de consolidacion manual | 4 | Mide el efecto conseguido, no la actividad |
+| Dias de anticipacion en la deteccion del desvio | 5 | Es el resultado del cambio de proceso, medido a posteriori |
+
+KPIs DE PROCESO (miden el COMO trabajamos)
+
+| KPI | Obj. | Por que es de proceso |
+|---|---|---|
+| Proyeccion de cierre de mes | 1 | No mide lo logrado: anticipa y habilita corregir durante el mes |
+| Productos con stock en cero | 2 | Es una condicion operativa del momento, accionable hoy |
+| % de quiebre en productos de alta rotacion | 2 | Senala una falla de reposicion en curso. BLOQUEADO: falta definir rotacion |
+| Productos sin movimiento | 2 | Senala una decision de compra o surtido a revisar |
+| Pedidos atrasados en curso | 3 | Es una lista de intervencion, no un marcador |
+| Discrepancias entre tablero y ERP | 4 | Mide la salud del pipeline de datos |
+| Frescura del dato | 5 | Mide el funcionamiento del proceso de carga |
+| Clientes con entregas atrasadas recurrentes | 6 | Identifica donde actuar antes de perder al cliente |
+| Concentracion de atrasos por zona o transportista | 6 | Apunta a la causa operativa del problema |
+
+BALANCE: 6 de resultado, 9 de proceso.
+
+NOTA SOBRE "% DE ENTREGAS A TIEMPO"
+
+Suele citarse como ejemplo de KPI de proceso. Aca esta clasificado como
+RESULTADO, y la diferencia no es cosmetica: ese porcentaje es un promedio del
+pasado y no se puede accionar - cuando Diego lo ve bajar, los pedidos ya
+llegaron tarde. El KPI de proceso equivalente es "pedidos atrasados en curso",
+que si es una lista sobre la que se puede intervenir hoy.
+
+Vale tenerlo presente porque es justo lo que Diego pidio: "meterme antes de que
+explote". Si el tablero operativo le muestra el porcentaje en lugar de la lista,
+no le sirve para eso.
+
+POR QUE ESTA SEPARACION AYUDA A DISENAR LOS DOS TABLEROS
+
+Los KPIs de resultado responden "como venimos?" y se miran una vez al dia para
+decidir si hay que actuar (tablero ejecutivo, Martin), mientras que los de
+proceso responden "sobre que actuo ahora?" y se miran muchas veces al dia para
+hacer algo concreto (tablero operativo, Carolina y Diego).
+
+Dos consecuencias practicas de diseno:
+
+  - El tablero ejecutivo se puede leer en 30 segundos y admite datos de la
+    manana; el operativo necesita listas filtrables, drill al detalle y, segun
+    como se resuelva la frecuencia de actualizacion, datos mas frescos. Es una
+    diferencia de arquitectura, no de estetica.
+
+  - La proporcion 6/9 explica por que la reunion derivo naturalmente hacia dos
+    vistas: hay mas material operativo que ejecutivo. Pero NO ES UNA DECISION
+    TOMADA: en el documento 02 la separacion en dos tableros sigue como
+    [PENDIENTE DE CONFIRMAR], y esta clasificacion es un insumo para esa
+    decision, no su reemplazo.
+
+================================================================================
+Fin del documento
+================================================================================

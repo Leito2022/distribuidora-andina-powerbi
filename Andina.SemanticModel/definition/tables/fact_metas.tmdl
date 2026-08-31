@@ -1,0 +1,52 @@
+table fact_metas
+	lineageTag: 0e64b3d5-137d-453d-bdfe-5d543c98bd20
+
+	column FechaKey
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 9abb0141-f6a9-48e2-ab8d-e0b228897faf
+		summarizeBy: none
+		sourceColumn: FechaKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column AnioMes
+		dataType: int64
+		formatString: 0
+		lineageTag: 1cb8641e-525b-4cf8-9a28-cdbeb27d2288
+		summarizeBy: sum
+		sourceColumn: AnioMes
+
+		annotation SummarizationSetBy = Automatic
+
+	column VendedorKey
+		dataType: int64
+		formatString: 0
+		lineageTag: a8562ccf-7882-40a0-a123-831f5af0998e
+		summarizeBy: none
+		sourceColumn: VendedorKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column MetaImporte
+		dataType: double
+		lineageTag: ef83d8ce-1779-45a7-a86e-30da1ddb1d59
+		summarizeBy: sum
+		sourceColumn: MetaImporte
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_metas = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("localhost", "Andina", [Query="SELECT#(lf)    DATEFROMPARTS(m.anio, m.mes, 1) AS FechaKey,#(lf)    m.anio * 100 + m.mes            AS AnioMes,#(lf)    m.id_vendedor                   AS VendedorKey,#(lf)    m.meta_monto                    AS MetaImporte#(lf)FROM dbo.metas m", CreateNavigationProperties=false])
+				in
+				  Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,11 @@
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Binario compilado de Power BI: el proyecto PBIP (Andina.Report/ + Andina.SemanticModel/)
+# es la fuente de verdad versionable en texto. El .pbix se regenera abriendo el .pbip
+# en Power BI Desktop, y como binario solo generaria diffs ilegibles.
+*.pbix
+
+# Archivos de sistema operativo
+Thumbs.db
+.DS_Store

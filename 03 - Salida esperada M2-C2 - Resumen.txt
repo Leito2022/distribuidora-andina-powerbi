@@ -1,0 +1,38 @@
+# Salida esperada — M2-C2 (Resumen estructurado)
+
+> Referencia de lo que Claude debería devolver con el PROMPT 1. La redacción exacta variará; lo importante es que aparezcan las 4 secciones y que lo "no confirmado" caiga en Dudas abiertas. Úsalo para verificar en cámara, no lo leas palabra por palabra.
+
+---
+
+## Resumen de la reunión — Proyecto Dashboard Andina S.A.
+
+### 1. Decisiones tomadas
+- Se construirá un dashboard comercial y de logística para Distribuidora Andina.
+- Tendrá capacidad de filtrar por **vendedor**, por **zona** (Mendoza / San Juan) y por **período**, incluyendo comparación contra el año anterior.
+- Habrá (probablemente) **dos vistas**: una ejecutiva para Martín y una operativa con más detalle para Carolina. *(interpretación: el nivel de separación exacto se define en diseño.)*
+- Se seguirá un enfoque por etapas: primero lo esencial, luego el resto. El cliente prioriza "arrancar bien con lo importante" antes que "todo a medias".
+
+### 2. Dudas abiertas / a confirmar
+- **Meta de % de entregas a tiempo:** no se definió un número objetivo.
+- **Definición de "producto que más rota":** sin criterio fijo (¿top N?, ¿por unidades o por facturación?).
+- **Frecuencia de actualización:** Martín preferiría "en vivo"; a Carolina le alcanza con tenerlo actualizado a la mañana. Sin definir.
+- **Cruce de entregas con ventas:** depende de que exista un N° de pedido común entre el CSV de logística y el ERP. A validar con los datos.
+- **Cifra de crecimiento del año anterior:** mencionada ("crecimos bastante") pero sin número.
+
+### 3. Compromisos y responsables
+- **Carolina** → enviar la planilla de metas por vendedor (hoy mismo).
+- **Diego** → conseguir un CSV de ejemplo del sistema de ruteo (esta semana).
+- **Sofía (analista)** → enviar el resumen de la reunión para validación y luego un documento de requerimientos priorizados.
+
+### 4. Próximos pasos
+1. Cliente confirma que el resumen refleja bien lo hablado.
+2. Analista arma requerimientos funcionales priorizados (MVP vs. Fase 2).
+3. Se reúnen los insumos de datos (planilla de metas + CSV de logística + acceso al ERP).
+4. Objetivo temporal deseado: algo presentable para la reunión de directorio de fin de trimestre.
+
+---
+
+**Fuentes de datos mencionadas (para tener a mano):**
+- ERP "Gestión" (SQL Server): ventas, pedidos, stock, clientes, vendedores.
+- Excel de metas por vendedor (manual, lo maneja Carolina).
+- CSV del sistema de ruteo tercerizado (estados de entrega).

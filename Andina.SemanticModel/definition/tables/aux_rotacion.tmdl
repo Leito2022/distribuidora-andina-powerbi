@@ -1,0 +1,70 @@
+table aux_rotacion
+	lineageTag: 7d2076fe-c0d2-4cc0-9ed2-a94ad204a809
+
+	column ProductoKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 221bf4c8-0b29-438d-8091-7d73e1fcbe72
+		summarizeBy: none
+		sourceColumn: ProductoKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column FlagAltaRotacion
+		dataType: int64
+		formatString: 0
+		lineageTag: 2d574552-e346-48ba-b0bb-e0735644d6b4
+		summarizeBy: sum
+		sourceColumn: FlagAltaRotacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column UnidadesVendidas
+		dataType: int64
+		formatString: 0
+		lineageTag: ee0ef35e-7196-448e-8530-31f3dad37c33
+		summarizeBy: sum
+		sourceColumn: UnidadesVendidas
+
+		annotation SummarizationSetBy = Automatic
+
+	column ImporteVendido
+		dataType: double
+		lineageTag: 3334fb00-088f-4de7-81ad-4a1685c6a1f7
+		summarizeBy: sum
+		sourceColumn: ImporteVendido
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column RankUnidades
+		dataType: int64
+		formatString: 0
+		lineageTag: b224f748-c78d-47a5-80e7-0839cc92b5de
+		summarizeBy: sum
+		sourceColumn: RankUnidades
+
+		annotation SummarizationSetBy = Automatic
+
+	column RankImporte
+		dataType: int64
+		formatString: 0
+		lineageTag: 02486cc8-e1eb-4158-9d6d-cfe99421795a
+		summarizeBy: sum
+		sourceColumn: RankImporte
+
+		annotation SummarizationSetBy = Automatic
+
+	partition aux_rotacion = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("localhost", "Andina", [Query="SELECT#(lf)    pr.id_producto               AS ProductoKey,#(lf)    CAST(pr.alta_rotacion AS int) AS FlagAltaRotacion,#(lf)    ISNULL(SUM(dp.cantidad), 0)  AS UnidadesVendidas,#(lf)    ISNULL(SUM(dp.subtotal), 0)  AS ImporteVendido,#(lf)    RANK() OVER (ORDER BY ISNULL(SUM(dp.cantidad), 0) DESC) AS RankUnidades,#(lf)    RANK() OVER (ORDER BY ISNULL(SUM(dp.subtotal), 0) DESC) AS RankImporte#(lf)FROM dbo.productos pr#(lf)LEFT JOIN dbo.detalle_pedidos dp ON dp.id_producto = pr.id_producto#(lf)GROUP BY pr.id_producto, pr.alta_rotacion", CreateNavigationProperties=false])
+				in
+				  Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

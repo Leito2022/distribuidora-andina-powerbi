@@ -1,0 +1,38 @@
+# Caso ficticio del curso — Distribuidora Andina S.A.
+
+> Este es el caso único que atraviesa TODO el curso (Discovery → Diseño → SQL Server → Power BI → dashboards cinematográficos → automatización → agente → marca personal).
+> Usá siempre estos mismos nombres, empresa y datos para que el alumno vea un flujo end-to-end coherente. **Todo es ficticio.**
+
+## La empresa
+**Distribuidora Andina S.A.** — distribuidora mayorista de alimentos y bebidas a comercios de cercanía (kioscos, almacenes de barrio y autoservicios) en la región de Cuyo (Mendoza y San Juan). Tiene una fuerza de ventas de vendedores que visitan comercios con rutas asignadas por zona, un depósito central y reparto propio + tercerizado.
+
+## Los personajes de la reunión
+| Nombre | Rol | Función en la historia |
+|---|---|---|
+| **Sofía Herrera** | Data Analyst (nosotros) | Lleva el Discovery. Es "nuestro" rol en cámara. |
+| **Martín Rossi** | Gerente Comercial | **Pidió el tablero** y paga el proyecto (patrocinador). Habla de objetivos, no del día a día. |
+| **Carolina Núñez** | Supervisora de Ventas | **La verdadera dueña del dato**: usa los números todos los días para seguir a los vendedores. (Refuerza el "Error 2" del M2-C1.) |
+| **Diego Ferreyra** | Encargado de Depósito y Logística | Entra sobre el final. Aporta el lado de stock y entregas. |
+
+## Los sistemas de datos (se reutilizan en Módulo 4 y 5)
+- **ERP "Gestión"** sobre **SQL Server** → ventas, pedidos, stock, clientes, vendedores. Es la fuente principal.
+- **Planilla de Excel** con las **metas mensuales por vendedor** → la maneja Carolina a mano.
+- **Sistema de ruteo de reparto** (tercerizado) → exporta un **CSV** con estados de entrega.
+
+## Los 3 objetivos de negocio (dichos de forma difusa a propósito)
+1. **Vender más / que los vendedores lleguen a la meta.** → material para KPIs de ventas.
+2. **Controlar el stock** (no quedarse sin los productos que más rotan, ni llenar el depósito de lo que no se vende). → KPIs de inventario.
+3. **Mejorar la entrega** ("llegamos tarde y perdemos clientes"). → KPIs de proceso/logística.
+
+## Ambigüedades plantadas a propósito (para las demos)
+Estos huecos son intencionales: sirven para enseñar "PENDIENTE DE CONFIRMAR" y el ejemplo de alucinación en M2-C3.
+- **Nadie da un número de meta de entregas a tiempo.** (Claude tenderá a inventar "95%". → alucinación de demostración.)
+- **No definen qué significa "producto que más rota"** (¿top 10? ¿por unidades o por facturación?).
+- **Martín dice "el año pasado crecimos" sin dar la cifra.** (Claude puede inventar un %.)
+- **No queda claro con qué frecuencia se actualizarían los datos** (¿diario? ¿en vivo?).
+
+## Cómo se usa este caso en el Módulo 2
+- **M2-C1** (conceptual): opcional mencionar la reunión como ejemplo, sin demo.
+- **M2-C2**: pegar `01 - Transcripcion...` en Claude → generar el **resumen** (`prompt 1`).
+- **M2-C3**: a partir del resumen → generar **requerimientos funcionales** (`prompt 2`) y mostrar la **alucinación**.
+- **M2-C4**: a partir de todo lo anterior → extraer **KPIs** (`prompt 3`).

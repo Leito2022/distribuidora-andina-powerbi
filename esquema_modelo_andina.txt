@@ -1,0 +1,100 @@
+# Documento de modelado — Distribuidora Andina (Módulo 5)
+
+> Este es el **documento que se le pasa a Claude** en la Parte D de M5-C1, para que lo aplique
+> sobre el modelo de Power BI usando el MCP oficial (`powerbi-modeling-mcp`).
+> También sirve como guía para armar el `.pbix` antes de grabar.
+
+## Cómo armar el `.pbix` (una vez, antes de grabar)
+
+1. Power BI Desktop → **Obtener datos → SQL Server** → servidor (ej. `DESKTOP-OJT1V35`), base **Andina** (la del Módulo 4, creada con `_caso-sql/crea_base_andina.sql`).
+2. Modo **Importar**. Autenticación **Base de datos**, con el usuario de solo lectura `claude_readonly`.
+3. Importar las 8 tablas: `pedidos`, `detalle_pedidos`, `entregas`, `vendedores`, `clientes`, `productos`, `metas`, `stock`.
+4. Guardar como `Andina.pbix` y **dejarlo abierto** — el MCP se conecta al modelo abierto.
+5. El resto (renombrar, relaciones, tabla de fechas, medidas) **lo hace Claude** en cámara. Ese es el momento clave de la clase.
+
+> Continuidad total: es la **misma** Distribuidora Andina del Discovery, el diseño y el SQL. El alumno ve el hilo de punta a punta.
+
+## El modelo en estrella
+
+Cuatro tablas de hechos con distinto grano, rodeadas de dimensiones compartidas.
+
+```
+Fact_Ventas    (339 filas)  grano: una línea de pedido
+    ID_Detalle, ID_Pedido, Fecha, ID_Cliente, ID_Vendedor, ID_Producto,
+    Cantidad, Importe
+
+Fact_Entregas  (130 filas)  grano: una entrega = un pedido
+    ID_Entrega, ID_Pedido, ID_Cliente, ID_Vendedor, Fecha_Pedido,
+    Fecha_Entrega, ID_Estado_Entrega, Dias_Entrega, Importe_Pedido
+
+Fact_Metas       (5 filas)  grano: un vendedor × un mes
+    ID_Meta, ID_Vendedor, Anio, Mes, Clave_Mes, Meta_Monto
+
+Fact_Stock      (10 filas)  grano: un producto (foto actual, sin historial)
+    ID_Producto, Cantidad_Actual
+
+Dim_Calendario (731 filas)  Fecha, Anio, Nro_Mes, Mes, Anio_Mes, Clave_Mes,
+                            Trimestre, Dia_Del_Mes   → marcar como TABLA DE FECHAS
+Dim_Vendedor     (5 filas)  ID_Vendedor, Vendedor, Zona     ← la zona oficial del tablero
+Dim_Cliente      (8 filas)  ID_Cliente, Comercio, Tipo_Comercio, Zona_Cliente
+Dim_Producto    (10 filas)  ID_Producto, Producto, Categoria, Flag_Alta_Rotacion,
+                            Flag_Descontinuado, Precio_Lista_Actual
+Dim_Estado_Entrega (3 filas) ID_Estado_Entrega, Estado_Entrega, Computa_OTD, Es_A_Tiempo
+```
+
+## Relaciones (todas 1 → *, filtro simple, en un solo sentido)
+
+```
+Dim_Calendario[Fecha]                → Fact_Ventas[Fecha]
+Dim_Cliente[ID_Cliente]              → Fact_Ventas[ID_Cliente]
+Dim_Vendedor[ID_Vendedor]            → Fact_Ventas[ID_Vendedor]
+Dim_Producto[ID_Producto]            → Fact_Ventas[ID_Producto]
+Dim_Calendario[Fecha]                → Fact_Entregas[Fecha_Pedido]     (activa)
+Dim_Calendario[Fecha]                → Fact_Entregas[Fecha_Entrega]    (INACTIVA)
+Dim_Cliente[ID_Cliente]              → Fact_Entregas[ID_Cliente]
+Dim_Vendedor[ID_Vendedor]            → Fact_Entregas[ID_Vendedor]
+Dim_Estado_Entrega[ID_Estado_Entrega]→ Fact_Entregas[ID_Estado_Entrega]
+Dim_Vendedor[ID_Vendedor]            → Fact_Metas[ID_Vendedor]
+Dim_Producto[ID_Producto]            → Fact_Stock[ID_Producto]
+```
+
+> **Dos relaciones que NO se crean, a propósito:**
+> `Dim_Calendario → Fact_Metas` (distinto grano: día contra mes) y
+> `Dim_Calendario → Fact_Stock` (el stock es una foto sin fecha; relacionarlo sería mentir).
+
+## Por qué `pedidos` no entra como tabla aparte
+
+`pedidos.total` es **exactamente** la suma de sus `detalle_pedidos.subtotal` (7.700.600 en los dos lados). Si se importan las dos, cualquiera puede arrastrar ambas medidas al mismo visual y **duplicar la facturación** sin darse cuenta. Por eso `Fact_Ventas` se arma uniendo detalle + cabecera, y `ID_Pedido` viaja adentro como dimensión degenerada.
+
+## Las medidas base (lo que se le pide a Claude en la Parte D)
+
+```dax
+Ventas = SUM ( Fact_Ventas[Importe] )
+
+Unidades Vendidas = SUM ( Fact_Ventas[Cantidad] )
+
+Pedidos = DISTINCTCOUNT ( Fact_Ventas[ID_Pedido] )
+
+Ticket Promedio = DIVIDE ( [Ventas], [Pedidos] )
+```
+
+## El prompt de la Parte D (M5-C1)
+
+```
+Tomá este documento de modelado y aplicalo al modelo de Power BI:
+1. Creá las relaciones del esquema estrella (Hechos ↔ Dimensiones).
+2. Marcá la tabla Calendario como tabla de fechas.
+3. Creá las medidas base: Ventas, Unidades, Ticket Promedio.
+```
+
+## Números de control (para validar en cámara)
+
+| Métrica | Valor |
+|---|---|
+| Facturación total (19 meses) | **7.700.600** |
+| Pedidos | **130** |
+| Líneas de venta | **339** |
+| Rango de fechas | 06/01/2025 → 20/07/2026 |
+| Ventas julio 2026 (parcial) | 457.500 |
+
+> **Inteligencia de tiempo lista:** la base cubre 2025 **y** 2026, así que `DATEADD(..., -1, YEAR)` devuelve valores reales. Requisito: la tabla Calendario marcada como *tabla de fechas* — eso lo hace Claude en el paso 2 del prompt.

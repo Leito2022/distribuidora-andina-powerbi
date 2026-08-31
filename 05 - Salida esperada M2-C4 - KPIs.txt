@@ -1,0 +1,45 @@
+# Salida esperada — M2-C4 (KPIs candidatos)
+
+> Referencia de lo que debería devolver el PROMPT 3. Sirve para verificar en cámara y para el "Slide 5 — Tabla de KPIs candidatos" del PPT.
+
+---
+
+## Tabla de KPIs candidatos — Andina S.A.
+
+| Objetivo | KPI | Fórmula conceptual | Frecuencia | Fuente de datos |
+|---|---|---|---|---|
+| **1. Vender más / cumplir meta** | Cumplimiento de meta mensual | Ventas del mes ÷ meta del mes | Diaria | ERP (ventas) + Excel (metas) |
+| | Ventas por vendedor | Suma de ventas por vendedor en el período | Diaria | ERP |
+| | Crecimiento interanual | (Ventas período actual − mismo período año anterior) ÷ año anterior | Mensual | ERP |
+| **2. Controlar el stock** | Quiebre de stock en alta rotación | N.º de productos de alta rotación con stock = 0 | Diaria | ERP (stock) · *depende de definir "alta rotación"* ⚠️ |
+| | Stock inmovilizado | N.º / valor de productos sin ventas en X días | Semanal | ERP (stock + ventas) |
+| **3. Mejorar la entrega** | % de entregas a tiempo | Pedidos entregados a tiempo ÷ total de pedidos | Diaria | CSV logística + ERP (cruce por N° de pedido) · *meta objetivo PENDIENTE* ⚠️ |
+| | Pedidos atrasados | N.º de pedidos con entrega fuera de plazo | Diaria | CSV logística + ERP |
+
+> Las filas con ⚠️ dependen de un `[PENDIENTE DE CONFIRMAR]`: se listan igual, pero se marca la dependencia. Es la conexión directa con lo que quedó abierto en M2-C3.
+
+---
+
+## Clasificación: KPI de resultado vs. de proceso (segundo prompt)
+
+| KPI | Tipo | Va en la vista… |
+|---|---|---|
+| Cumplimiento de meta mensual | Resultado | Ejecutiva |
+| Ventas por vendedor | Resultado | Operativa |
+| Crecimiento interanual | Resultado | Ejecutiva |
+| Quiebre de stock en alta rotación | Proceso | Operativa |
+| Stock inmovilizado | Proceso | Operativa |
+| % de entregas a tiempo | Proceso | Ejecutiva + Operativa |
+| Pedidos atrasados | Proceso | Operativa |
+
+**Por qué separarlos (la frase para cámara):** los **KPIs de resultado** le dicen a Martín *si* llegamos al número (mirada ejecutiva); los **KPIs de proceso** le dicen a Carolina y Diego *qué palancas mover* para llegar (mirada operativa). Esa distinción es la que justifica tener una vista ejecutiva y una operativa —y conecta con el diseño del Módulo 3.
+
+---
+
+## Cierre del módulo (diagrama para el último slide)
+```
+  Reunión  →  Resumen  →  Requerimientos  →  KPIs
+  (cruda)     (M2-C2)      (M2-C3)           (M2-C4)
+                                              ↓
+                            listo para DISEÑAR (Módulo 3)
+```

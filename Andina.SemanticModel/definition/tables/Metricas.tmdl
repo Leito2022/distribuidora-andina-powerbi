@@ -1,0 +1,223 @@
+/// Tabla contenedora de medidas. No tiene datos: la columna placeholder esta oculta a proposito.
+table Metricas
+	lineageTag: 4f79749c-6fe5-445b-a991-4805d951cab1
+
+	/// Importe neto vendido. Suma de los subtotales de las lineas de pedido.
+	measure Ventas = SUM(fact_ventas[ImporteNeto])
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 737325a9-f4db-42e5-a960-ada4a886fe7f
+
+	/// Unidades vendidas. Suma de la cantidad de las lineas de pedido. Se llama asi y no 'Unidades' porque ya existe una columna con ese nombre.
+	measure 'Unidades vendidas' = SUM(fact_ventas[Unidades])
+		formatString: #,0
+		lineageTag: 8160918d-0c6b-4504-a250-62d22ddcd7cb
+
+	/// Cantidad de pedidos distintos. fact_ventas esta al grano de linea, por eso se cuentan valores distintos de NroPedido y no filas.
+	measure Pedidos = DISTINCTCOUNT(fact_ventas[NroPedido])
+		formatString: #,0
+		lineageTag: c051a2c7-890f-4db6-973f-0029267c91c8
+
+	/// Ventas dividido cantidad de pedidos distintos. Es el promedio por PEDIDO, no por linea de detalle.
+	measure 'Ticket Promedio' = DIVIDE([Ventas], [Pedidos])
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 0105cf47-9d5b-4c16-992c-bc4092ab1a6f
+
+	/// Ventas proyectadas al cierre del mes, prorrateadas por dias habiles (no corridos).
+	measure 'Proyeccion cierre' = DIVIDE([Ventas], [Dias habiles transcurridos]) * [Dias habiles del mes]
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 53cd45ba-611f-47eb-8357-219c0bf833d7
+
+	/// Ventas del mismo periodo del ano anterior. Requiere Dim_Calendario marcada como tabla de fechas.
+	measure 'Ventas ano anterior' = CALCULATE([Ventas], SAMEPERIODLASTYEAR(Dim_Calendario[Date]))
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 06ac1637-0eac-43b5-a0d4-69fe010bb50f
+
+	/// Crecimiento porcentual contra el mismo periodo del ano anterior.
+	measure 'Variacion interanual' = DIVIDE([Ventas] - [Ventas ano anterior], [Ventas ano anterior])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: d468a2fe-4154-4dd7-a2f9-96387c30516a
+
+	/// Meta del periodo. Recalcula a nivel mes en vez de sumar filas, para que no de cero si el filtro no incluye el dia 1.
+	measure Meta =
+			VAR MesesEnContexto = VALUES(Dim_Calendario[AnioMes])
+			RETURN
+			CALCULATE(
+			    SUM(fact_metas[MetaImporte]),
+			    REMOVEFILTERS(Dim_Calendario),
+			    TREATAS(MesesEnContexto, Dim_Calendario[AnioMes])
+			)
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 3323facf-ae03-48f0-8b12-3708136559f1
+
+	/// Ventas sobre meta. Vacio en periodos sin meta cargada.
+	measure '% Cumplimiento' = DIVIDE([Ventas], [Meta])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: bf73a185-c5e2-4287-a3f9-fe47b703b075
+
+	/// Diferencia absoluta entre lo vendido y la meta del periodo.
+	measure 'Desvio contra meta' = [Ventas] - [Meta]
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: ec50e29b-3251-4dea-9f6f-bdc3f86372d5
+
+	/// Productos con stock en cero o negativo. Ignora el filtro de fechas: fact_stock no esta relacionada con el calendario.
+	measure 'Productos sin stock' =
+			CALCULATE(
+			    DISTINCTCOUNT(fact_stock[ProductoKey]),
+			    fact_stock[StockDisponible] <= 0
+			)
+		formatString: #,0
+		lineageTag: c5fa570f-a843-4f8c-9690-8d2e1633a7af
+
+	/// Quiebres en productos marcados como alta rotacion. Excluye descontinuados: que un producto dado de baja no tenga stock es lo esperado.
+	measure 'Quiebres en alta rotacion' =
+			CALCULATE(
+			    DISTINCTCOUNT(fact_stock[ProductoKey]),
+			    fact_stock[StockDisponible] <= 0,
+			    dim_producto[EsAltaRotacion] = 1,
+			    dim_producto[EstadoProducto] = "Activo"
+			)
+		formatString: #,0
+		lineageTag: d218a22c-ec47-4e18-a229-2ba86cc72c8c
+
+	/// Cantidad total de registros de entrega.
+	measure 'Entregas totales' = COUNTROWS(fact_entregas)
+		formatString: #,0
+		lineageTag: 5d2345f0-54ce-40c5-9398-ae2c9335d21f
+
+	/// Entregas que ya se realizaron. Es el denominador correcto del % a tiempo.
+	measure 'Entregas concretadas' = CALCULATE(COUNTROWS(fact_entregas), fact_entregas[Pendiente] = 0)
+		formatString: #,0
+		lineageTag: c59bceb9-2029-4ed3-a959-3022df007ce1
+
+	/// Suma del flag a_tiempo. El flag viene precalculado en el ERP; no hay fecha comprometida para auditarlo.
+	measure 'Entregas a tiempo' = SUM(fact_entregas[EsATiempo])
+		formatString: #,0
+		lineageTag: 9f16b7a8-511a-49d1-9a82-5531b7563a4d
+
+	/// Sobre entregas CONCRETADAS, no sobre el total. NO SEMAFORIZAR: no hay meta acordada de entregas a tiempo.
+	measure '% Entregas a tiempo' = DIVIDE([Entregas a tiempo], [Entregas concretadas])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 0b547edb-331f-4c24-8d13-70f3fa891a71
+
+	/// Pedidos sin fecha de entrega registrada. No indica atraso: no hay fecha comprometida para determinarlo.
+	measure 'Entregas pendientes' = CALCULATE(COUNTROWS(fact_entregas), fact_entregas[Pendiente] = 1)
+		formatString: #,0
+		lineageTag: 47d15aa9-e10c-4d8d-ae43-fcaecd5ac4da
+
+	/// Dias promedio entre la fecha del pedido y la entrega. Sirve para inferir con que regla se calcula a_tiempo.
+	measure 'Demora promedio dias' = AVERAGE(fact_entregas[DiasHastaEntrega])
+		formatString: #,0.0
+		lineageTag: 6f3bee0a-9bbe-4fda-89cf-fd6280812475
+
+	/// Productos marcados como rotacion normal que estan entre los 3 primeros en facturacion real. Insumo para revisar el criterio de alta rotacion con Diego.
+	measure 'Productos mal clasificados' =
+			CALCULATE(
+			    COUNTROWS(aux_rotacion),
+			    aux_rotacion[FlagAltaRotacion] = 0,
+			    aux_rotacion[RankImporte] <= 3
+			)
+		formatString: #,0
+		lineageTag: 64731087-1253-4413-b8b5-d7e8907aedd8
+
+	/// Dias habiles del contexto hasta hoy inclusive.
+	measure 'Dias habiles transcurridos' = CALCULATE(SUM(Dim_Calendario[EsDiaHabil]), Dim_Calendario[Date] <= TODAY())
+		formatString: #,0
+		lineageTag: 009efb14-b4c0-4787-b084-2ad2481eb30e
+
+	/// Total de dias habiles de los meses en contexto.
+	measure 'Dias habiles del mes' =
+			CALCULATE(
+			    SUM(Dim_Calendario[EsDiaHabil]),
+			    REMOVEFILTERS(Dim_Calendario),
+			    VALUES(Dim_Calendario[AnioMes])
+			)
+		formatString: #,0
+		lineageTag: 7d6f0695-9c85-4899-9afd-336d5d2c9eae
+
+	/// NUEVA (hoja Resumen Comercial). Cuanto falta en pesos para llegar a la meta del periodo. No baja de cero si ya se supero la meta.
+	measure 'Meta restante*' = MAX([Meta] - [Ventas], 0)
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 162d0df9-4387-487e-99bf-6bc848cc8dd6
+
+	/// NUEVA (hoja Resumen Comercial). Porcentaje que falta para el 100% de cumplimiento. Puede dar negativo si ya se supero la meta.
+	measure '% Meta restante*' = 1 - [% Cumplimiento]
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 2deb3d3e-2a6a-4d45-9944-9e20705ea0cd
+
+	/// NUEVA (hoja Resumen Comercial). Ventas del mismo tramo del mes calendario anterior (no interanual). Requiere Dim_Calendario como tabla de fechas.
+	measure 'Ventas mes anterior*' = CALCULATE([Ventas], DATEADD(Dim_Calendario[Date], -1, MONTH))
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 0d7f6c2a-b320-496c-9431-63eaafb5a02f
+
+	/// NUEVA (hoja Resumen Comercial). Crecimiento de ventas contra el mes calendario anterior.
+	measure 'Variacion mensual %*' = DIVIDE([Ventas] - ['Ventas mes anterior*'], ['Ventas mes anterior*'])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 3dc16d49-4654-4d82-8049-2101b8b47f3a
+
+	/// NUEVA (hoja Resumen Comercial). Diferencia entre la proyeccion de cierre de mes y la meta. Positivo = se alcanzaria la meta proyectada.
+	measure 'Desvio proyectado vs meta*' = [Proyeccion cierre] - [Meta]
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: d1b9b8bb-f99c-4a94-aa51-7dfdcf097b76
+
+	/// NUEVA (hoja Resumen Comercial). Cantidad de vendedores con % Cumplimiento por debajo del 100% en el periodo.
+	measure 'Vendedores bajo meta*' =
+			COUNTROWS(
+			    FILTER(VALUES(dim_vendedor[Vendedor]), [% Cumplimiento] < 1)
+			)
+		formatString: #,0
+		lineageTag: 215a1c8d-d072-4dc2-8a8a-19f3081186c3
+
+	/// NUEVA (hoja Resumen Comercial). Mismo calculo que 'Vendedores bajo meta*', evaluado en el mes calendario anterior. Validar en Power BI: encadena time-intelligence sobre una medida que ya usa REMOVEFILTERS/TREATAS.
+	measure 'Vendedores bajo meta mes anterior*' = CALCULATE(['Vendedores bajo meta*'], DATEADD(Dim_Calendario[Date], -1, MONTH))
+		formatString: #,0
+		lineageTag: 48e843ee-9317-46d4-b931-f2943ef2fe42
+
+	/// NUEVA (hoja Resumen Comercial). % de entregas a tiempo del mes calendario anterior, para comparar contra el periodo actual.
+	measure '% Entregas a tiempo mes anterior*' = CALCULATE([% Entregas a tiempo], DATEADD(Dim_Calendario[Date], -1, MONTH))
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 5a6f0e1c-8b3d-4f2a-9c7e-1d4b6a8f0e21
+
+	/// NUEVA (hoja Resumen Comercial). Texto de estado para el forecast de fin de mes.
+	measure 'Estado proyeccion*' = IF([Desvio proyectado vs meta*] >= 0, "Se alcanza la meta", "No se alcanza la meta")
+		lineageTag: 7c2a4e6f-9d1b-4a3c-8e5f-2b6d8c0a4e33
+
+	/// NUEVA (hoja Resumen Comercial). Texto de estado para el indicador de quiebres en alta rotacion.
+	measure 'Estado quiebres*' = IF([Quiebres en alta rotacion] > 0, "Requiere atención", "Sin alertas")
+		lineageTag: 9e4c6a8b-1f3d-4c5e-a7b9-3d8f0a2c6e45
+
+	/// NUEVA (hoja Resumen Comercial). Texto de estado para el indicador de entregas a tiempo, comparado contra el mes anterior.
+	measure 'Estado entregas*' = IF([% Entregas a tiempo] >= ['% Entregas a tiempo mes anterior*'], "En buen estado", "Requiere seguimiento")
+		lineageTag: 1b3d5f7a-2e4c-4d6f-b8a1-4e9f1b3d7f56
+
+	/// NUEVA (hoja Resumen Comercial). Texto de estado para el indicador de vendedores bajo meta.
+	measure 'Estado vendedores bajo meta*' = IF(['Vendedores bajo meta*'] > 0, "En seguimiento", "Sin alertas")
+		lineageTag: 3d5f7a9c-4e6b-4f8a-c9d3-5f0a2c4e6b67
+
+	/// NUEVA (hoja Resumen Comercial). Fecha mas reciente con ventas registradas en el periodo filtrado, para el pie de pagina y la cabecera.
+	measure 'Fecha de corte datos*' = MAXX(fact_ventas, RELATED(Dim_Calendario[Date]))
+		formatString: dd/mm/yyyy
+		lineageTag: 5d7f9b1c-6a8e-4c0f-9db1-6a2c4e8f0a89
+
+	/// NUEVA (hoja Cinematografico). Tarjeta de KPI premium en HTML para el visual "HTML Content". Se alimenta de la medida existente [Variacion interanual]; no crea una medida de crecimiento nueva. Nota: el pedido original decia agregarla a '_Medidas.tmdl', pero ese archivo no existe en este proyecto -- las medidas viven en esta tabla (Metricas), asi que quedo aca.
+	measure 'Tarjeta KPI HTML' =
+			VAR GrowthValue = [Variacion interanual]
+			VAR HasValue = NOT ISBLANK(GrowthValue)
+			VAR IsPositive = HasValue && GrowthValue >= 0
+			VAR ArrowChar = IF(IsPositive, "▲", "▼")
+			VAR PillColor = IF(IsPositive, "#3DD68C", "#FF6B6B")
+			VAR ValueText = IF(HasValue, FORMAT(GrowthValue, "+0.0%;-0.0%"), "s/d")
+			RETURN
+			"<div style='width:100%;height:100%;box-sizing:border-box;padding:22px 24px;border-radius:18px;background:linear-gradient(135deg,#1A1726,#131019);border:1px solid rgba(255,255,255,0.07);box-shadow:0 14px 32px rgba(0,0,0,0.45);font-family:Segoe UI,Arial,sans-serif;display:flex;flex-direction:column;justify-content:center;gap:12px;'><div style='font-size:11px;font-weight:600;letter-spacing:1.6px;color:#9A9AAC;text-transform:uppercase;'>VARIACIÓN INTERANUAL</div><div style='font-size:44px;font-weight:700;color:#FFFFFF;line-height:1;'>" & ValueText & "</div><div style='display:inline-flex;align-items:center;gap:6px;width:fit-content;padding:5px 12px;border-radius:999px;background:" & PillColor & ";color:#FFFFFF;font-size:13px;font-weight:600;'>" & ArrowChar & " " & ValueText & "</div></div>"
+		lineageTag: 97262424-b005-4c78-b3f8-75e71dd2509c
+
+	column Value
+		isHidden
+		lineageTag: 38e37c58-e801-482e-8212-3b29126d95a5
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value]
+
+	partition Metricas = calculated
+		mode: import
+		source = {BLANK()}
+

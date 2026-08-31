@@ -1,0 +1,44 @@
+relationship AutoDetected_a2e4db8e-5b9c-42b0-b280-1a7c41bd3f64
+	fromColumn: fact_ventas.VendedorKey
+	toColumn: dim_vendedor.VendedorKey
+
+relationship AutoDetected_370b99aa-0ff1-47bb-814b-21895fc21382
+	fromColumn: fact_metas.VendedorKey
+	toColumn: dim_vendedor.VendedorKey
+
+relationship AutoDetected_e903412b-467c-40d5-a33f-5c409cc30f72
+	fromColumn: fact_entregas.VendedorKey
+	toColumn: dim_vendedor.VendedorKey
+
+relationship AutoDetected_c61c1e3d-e5ef-4671-a56f-cae9491ca3c2
+	fromColumn: fact_ventas.ClienteKey
+	toColumn: dim_cliente.ClienteKey
+
+relationship AutoDetected_406362c9-240b-470e-b603-5132559dee0a
+	fromColumn: fact_entregas.ClienteKey
+	toColumn: dim_cliente.ClienteKey
+
+relationship AutoDetected_97416b8f-321d-4f35-bf96-5b92a2f0db95
+	fromColumn: fact_ventas.ProductoKey
+	toColumn: dim_producto.ProductoKey
+
+relationship AutoDetected_9d79f66f-e79c-45b3-b384-fa124719c12e
+	fromColumn: fact_stock.ProductoKey
+	toColumn: dim_producto.ProductoKey
+
+relationship AutoDetected_09a07d4c-8615-4d09-96bf-e7a5be9fff4b
+	fromColumn: aux_rotacion.ProductoKey
+	toColumn: dim_producto.ProductoKey
+
+relationship rel_calendario_ventas
+	fromColumn: fact_ventas.FechaKey
+	toColumn: Dim_Calendario.Date
+
+relationship rel_calendario_metas
+	fromColumn: fact_metas.FechaKey
+	toColumn: Dim_Calendario.Date
+
+relationship rel_calendario_entregas
+	fromColumn: fact_entregas.FechaKey
+	toColumn: Dim_Calendario.Date
+

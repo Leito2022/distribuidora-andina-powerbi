@@ -1,0 +1,88 @@
+table fact_ventas
+	lineageTag: e43d25e3-c992-4139-82dd-007d4f9aefb4
+
+	column DetalleKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 171d4061-5306-4153-88b8-e89ad8865ab7
+		summarizeBy: count
+		sourceColumn: DetalleKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column FechaKey
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 0c3547de-bf95-45b3-8c22-a1223f8495ee
+		summarizeBy: none
+		sourceColumn: FechaKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column VendedorKey
+		dataType: int64
+		formatString: 0
+		lineageTag: eda31f67-7f15-4b29-8ca1-8ae8037263fd
+		summarizeBy: none
+		sourceColumn: VendedorKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column ClienteKey
+		dataType: int64
+		formatString: 0
+		lineageTag: c0fad842-56f6-4e1f-abe6-2045be4b07f1
+		summarizeBy: none
+		sourceColumn: ClienteKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductoKey
+		dataType: int64
+		formatString: 0
+		lineageTag: ec077920-dfbf-4d9b-9243-9e8b42abbb32
+		summarizeBy: none
+		sourceColumn: ProductoKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column NroPedido
+		dataType: int64
+		formatString: 0
+		lineageTag: 11acd5f6-ba32-4a0f-93df-df9ba463e56c
+		summarizeBy: sum
+		sourceColumn: NroPedido
+
+		annotation SummarizationSetBy = Automatic
+
+	column Unidades
+		dataType: int64
+		formatString: 0
+		lineageTag: f69ab688-d5b1-4f90-b404-8ae99c8467e1
+		summarizeBy: sum
+		sourceColumn: Unidades
+
+		annotation SummarizationSetBy = Automatic
+
+	column ImporteNeto
+		dataType: double
+		lineageTag: 9e43ea21-ed51-4914-bc15-406bf213bbfc
+		summarizeBy: sum
+		sourceColumn: ImporteNeto
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_ventas = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("localhost", "Andina", [Query="SELECT#(lf)    dp.id_detalle  AS DetalleKey,#(lf)    p.fecha        AS FechaKey,#(lf)    p.id_vendedor  AS VendedorKey,#(lf)    p.id_cliente   AS ClienteKey,#(lf)    dp.id_producto AS ProductoKey,#(lf)    dp.id_pedido   AS NroPedido,#(lf)    dp.cantidad    AS Unidades,#(lf)    dp.subtotal    AS ImporteNeto#(lf)FROM dbo.detalle_pedidos dp#(lf)JOIN dbo.pedidos p ON p.id_pedido = dp.id_pedido", CreateNavigationProperties=false])
+				in
+				  Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

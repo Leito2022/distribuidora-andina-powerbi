@@ -1,0 +1,48 @@
+table dim_cliente
+	lineageTag: 8ce054aa-8d77-4148-a9cf-657f5e578a96
+
+	column ClienteKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 4e2836c5-30d4-4f4e-bb06-ef88f4e051ca
+		summarizeBy: none
+		sourceColumn: ClienteKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cliente
+		dataType: string
+		lineageTag: 47c0484d-d16c-47eb-a5b7-ca3554d4978d
+		summarizeBy: none
+		sourceColumn: Cliente
+
+		annotation SummarizationSetBy = Automatic
+
+	column TipoComercio
+		dataType: string
+		lineageTag: b8d09615-9c78-42ac-9ee4-7a140e5b3f08
+		summarizeBy: none
+		sourceColumn: TipoComercio
+
+		annotation SummarizationSetBy = Automatic
+
+	column ZonaCliente
+		dataType: string
+		lineageTag: ebf81f0b-31e7-4edf-b649-549e70982a1e
+		summarizeBy: none
+		sourceColumn: ZonaCliente
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_cliente = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("localhost", "Andina", [Query="SELECT#(lf)    c.id_cliente      AS ClienteKey,#(lf)    c.nombre_comercio AS Cliente,#(lf)    c.tipo            AS TipoComercio,#(lf)    c.zona            AS ZonaCliente#(lf)FROM dbo.clientes c", CreateNavigationProperties=false])
+				in
+				  Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

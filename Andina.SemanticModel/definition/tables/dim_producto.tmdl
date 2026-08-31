@@ -1,0 +1,75 @@
+table dim_producto
+	lineageTag: 21793db0-98d0-4f77-b97c-45ed95578fae
+
+	column ProductoKey
+		dataType: int64
+		formatString: 0
+		lineageTag: e8d948e8-f7d7-47d0-a7b6-1e048608c3b3
+		summarizeBy: none
+		sourceColumn: ProductoKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Producto
+		dataType: string
+		lineageTag: 1f138fcf-51e2-47bd-865d-f7137c8284ca
+		summarizeBy: none
+		sourceColumn: Producto
+
+		annotation SummarizationSetBy = Automatic
+
+	column Categoria
+		dataType: string
+		lineageTag: 573a2654-58f1-453d-bb57-09aa2c6844bb
+		summarizeBy: none
+		sourceColumn: Categoria
+
+		annotation SummarizationSetBy = Automatic
+
+	column EsAltaRotacion
+		dataType: int64
+		formatString: 0
+		lineageTag: da290dcf-6777-4a2d-a96c-8efa5421b6af
+		summarizeBy: none
+		sourceColumn: EsAltaRotacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Rotacion
+		dataType: string
+		lineageTag: 73de6a7e-0fb9-4169-8865-e2c574d82e17
+		summarizeBy: none
+		sourceColumn: Rotacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column EstadoProducto
+		dataType: string
+		lineageTag: 2b6ea3b5-02ed-4670-a951-78ce8f1c3ef8
+		summarizeBy: none
+		sourceColumn: EstadoProducto
+
+		annotation SummarizationSetBy = Automatic
+
+	column PrecioLista
+		dataType: double
+		lineageTag: d8587e90-a481-4cd1-8968-477fc02bd313
+		summarizeBy: none
+		sourceColumn: PrecioLista
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition dim_producto = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("localhost", "Andina", [Query="SELECT#(lf)    p.id_producto              AS ProductoKey,#(lf)    p.nombre                   AS Producto,#(lf)    p.categoria                AS Categoria,#(lf)    CAST(p.alta_rotacion AS int) AS EsAltaRotacion,#(lf)    CASE WHEN p.alta_rotacion = 1#(lf)         THEN 'Alta rotacion' ELSE 'Rotacion normal' END AS Rotacion,#(lf)    CASE WHEN p.descontinuado = 1#(lf)         THEN 'Descontinuado' ELSE 'Activo' END          AS EstadoProducto,#(lf)    p.precio                   AS PrecioLista#(lf)FROM dbo.productos p", CreateNavigationProperties=false])
+				in
+				  Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

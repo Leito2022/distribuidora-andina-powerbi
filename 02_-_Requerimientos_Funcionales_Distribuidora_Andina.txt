@@ -1,0 +1,278 @@
+================================================================================
+DOCUMENTO DE REQUERIMIENTOS FUNCIONALES
+Proyecto: Dashboard comercial y de logistica - Distribuidora Andina S.A.
+Base: minuta de relevamiento validada (reunion de Discovery)
+Estado: borrador para revision del cliente
+================================================================================
+
+NOTA DE LECTURA
+Todo punto marcado como [PENDIENTE DE CONFIRMAR] no quedo definido en la
+reunion. No se completo con supuestos: es preferible dejar el hueco visible
+antes que dar por acordado lo que nadie acordo.
+
+
+--------------------------------------------------------------------------------
+1. OBJETIVO DE NEGOCIO
+--------------------------------------------------------------------------------
+
+Por que se necesita el dashboard
+
+Hoy Distribuidora Andina gestiona el seguimiento comercial con planillas y
+consolidacion manual. Martin (Gerente Comercial) declaro que le falta
+visibilidad y que quiere ver el estado del mes sin pedirle un reporte a nadie.
+El dashboard busca cubrir tres dolores expresados en la reunion:
+
+  - VENTAS: detectar a tiempo si los vendedores van a cumplir la meta del mes,
+    con margen para reaccionar antes del cierre (hoy se enteran tarde).
+
+  - STOCK: evitar el quiebre de los productos de mayor rotacion (se pierde
+    venta cuando el vendedor no tiene que ofrecer) y el sobrestock de productos
+    sin salida (ocupan lugar y se vencen).
+
+  - ENTREGAS: medir el cumplimiento de plazos, porque los atrasos ya generaron
+    quejas de clientes que mencionaron irse a la competencia.
+
+Adicionalmente, elimina la consolidacion manual que hoy le insume a Carolina
+aproximadamente una hora diaria y que es propensa a errores de copiado.
+
+  [PENDIENTE DE CONFIRMAR] Magnitud del crecimiento del ano anterior. Martin
+  menciono que "crecieron bastante" pero no aporto la cifra. No se dispone de
+  un porcentaje ni de una linea de base cuantitativa.
+
+  [PENDIENTE DE CONFIRMAR] Impacto economico esperado. No se cuantifico cuanto
+  se pierde hoy por quiebres de stock ni por entregas fuera de plazo.
+
+
+--------------------------------------------------------------------------------
+2. USUARIOS
+--------------------------------------------------------------------------------
+
+MARTIN ROSSI - Gerente Comercial
+  Uso: ejecutivo. Toma de decisiones, vision general del mes.
+  Frecuencia: diaria, a primera hora de la manana.
+
+CAROLINA NUNEZ - Supervisora de Ventas
+  Uso: operativo. Seguimiento fino de cada vendedor.
+  Frecuencia: diaria e intensiva ("todo el dia", segun Martin).
+
+DIEGO FERREYRA - Encargado de Deposito y Logistica
+  Aporto los requerimientos de stock y entregas.
+  [PENDIENTE DE CONFIRMAR] No se explicito si sera usuario del tablero ni con
+  que frecuencia.
+
+Definiciones abiertas sobre usuarios:
+
+  [PENDIENTE DE CONFIRMAR] Uno o dos tableros. Se propuso una vista ejecutiva
+  (Martin) y otra operativa (Carolina), pero quedo explicitamente para definir
+  en la etapa de diseno. NO ES UNA DECISION CERRADA.
+
+  [PENDIENTE DE CONFIRMAR] Acceso de los vendedores al tablero. No se
+  converso. Si accedieran, habria que definir si cada uno ve solo sus propios
+  numeros.
+
+  [PENDIENTE DE CONFIRMAR] Permisos y restricciones de visibilidad por rol.
+  No se converso.
+
+  [PENDIENTE DE CONFIRMAR] Dispositivo de acceso (escritorio, movil). Martin
+  dijo "abrir la compu a la manana", pero no se definio como requisito.
+
+
+--------------------------------------------------------------------------------
+3. PREGUNTAS DE NEGOCIO QUE DEBE RESPONDER
+--------------------------------------------------------------------------------
+
+VENTAS CONTRA META (pedido explicitamente)
+  - Vamos camino a cumplir el objetivo de ventas del mes?
+  - Cuanto vendio cada vendedor en lo que va del mes contra su meta asignada?
+  - Que vendedores estan cortos respecto de su meta y cuales la estan
+    superando?
+  - Como venimos este periodo comparado con el mismo periodo del ano anterior?
+  - Como se comporta cada zona (Mendoza / San Juan)?
+
+STOCK (pedido explicitamente)
+  - Que productos de alta rotacion estan en riesgo de quiebre o ya sin stock?
+  - Que productos tienen sobrestock o no registran salida?
+
+ENTREGAS (pedido explicitamente)
+  - Que porcentaje de pedidos estamos entregando a tiempo?
+  - Que pedidos estan atrasados en este momento, para poder intervenir antes
+    de que escale?
+
+Preguntas cuya formulacion depende de definiciones pendientes:
+
+  [PENDIENTE DE CONFIRMAR] "Que productos son los de mayor rotacion?" no puede
+  responderse hasta definir el criterio (top 10? por unidades o por
+  facturacion? en que ventana temporal?). Diego reconocio que hoy se maneja
+  por intuicion del equipo.
+
+  [PENDIENTE DE CONFIRMAR] "Estamos por encima o por debajo del objetivo de
+  entregas a tiempo?" no puede responderse: NO SE MENCIONO NINGUN VALOR
+  OBJETIVO EN LA REUNION.
+
+  [PENDIENTE DE CONFIRMAR] Umbral de sobrestock: no se definio a partir de
+  cuantos dias sin movimiento (u otro criterio) un producto se considera "sin
+  salida".
+
+  [PENDIENTE DE CONFIRMAR] Preguntas sobre clientes. El ERP tiene datos de
+  clientes, pero no se pidio ninguna pregunta sobre cartera, clientes perdidos
+  o frecuencia de compra. Consultar si interesa.
+
+
+--------------------------------------------------------------------------------
+4. FUENTES DE DATOS DISPONIBLES
+--------------------------------------------------------------------------------
+
+4.1 ERP "GESTION" - SQL SERVER (fuente principal, confirmada)
+
+  Contenido declarado por Carolina: pedidos, clientes, ventas por vendedor,
+  stock, vendedores.
+
+  [PENDIENTE DE CONFIRMAR] Nombres de tablas, esquema y modelo de datos. No se
+  reviso la base en la reunion.
+
+  [PENDIENTE DE CONFIRMAR] Credenciales, tipo de acceso (lectura directa,
+  vista, replica) y responsable tecnico del ERP.
+
+  [PENDIENTE DE CONFIRMAR] Profundidad del historico disponible. La
+  comparacion interanual exige al menos 24 meses de datos; no se verifico que
+  existan.
+
+4.2 PLANILLA DE EXCEL - METAS MENSUALES POR VENDEDOR (confirmada)
+
+  La administra Carolina manualmente, fuera del ERP, cargando la meta a
+  principio de mes. Carolina se comprometio a enviarla.
+
+  [PENDIENTE DE CONFIRMAR] Estructura de la planilla (columnas, formato,
+  granularidad). Aun no se recibio.
+
+  [PENDIENTE DE CONFIRMAR] Existencia de metas por zona o por producto. Solo
+  se hablo de meta por vendedor.
+
+  [PENDIENTE DE CONFIRMAR] Existencia de metas historicas cargadas, necesarias
+  para comparar cumplimiento contra el ano anterior.
+
+  [PENDIENTE DE CONFIRMAR] Ubicacion futura de la planilla y si seguira siendo
+  carga manual o migrara a otro medio.
+
+4.3 CSV DEL SISTEMA DE RUTEO TERCERIZADO (confirmada)
+
+  Contiene estados de entrega. La empresa de logistica lo envia a Andina.
+  Diego se comprometio a conseguir un ejemplo.
+
+  [PENDIENTE DE CONFIRMAR] Campos disponibles en el archivo. Aun no se recibio
+  el ejemplo.
+
+  [PENDIENTE DE CONFIRMAR] VIABILIDAD DEL CRUCE ERP <-> CSV. Depende de que
+  exista un N. de pedido presente en ambas fuentes. Sofia lo validara al
+  recibir los archivos. SI NO EXISTE LA CLAVE COMUN, EL EJE DE ENTREGAS NO ES
+  FACTIBLE TAL COMO ESTA PLANTEADO.
+
+  [PENDIENTE DE CONFIRMAR] Como llega el archivo, con que periodicidad y si el
+  envio es automatizable.
+
+  [PENDIENTE DE CONFIRMAR] Cobertura del CSV: existe reparto propio ademas del
+  tercerizado. No se aclaro si el archivo cubre ambos o solo el tercerizado.
+  SI SOLO CUBRE EL TERCERIZADO, EL % DE ENTREGAS A TIEMPO SERIA PARCIAL.
+
+
+--------------------------------------------------------------------------------
+5. FILTROS Y NIVELES DE DETALLE NECESARIOS
+--------------------------------------------------------------------------------
+
+Confirmados en la reunion:
+
+  - POR VENDEDOR: pedido explicitamente por Martin y necesidad central de
+    Carolina.
+  - POR ZONA: Mendoza y San Juan.
+  - POR PERIODO, con comparacion contra el mismo periodo del ano anterior
+    (Carolina: "sobre todo contra el ano pasado").
+
+Nivel de detalle: el tablero debe permitir pasar del total agregado al detalle
+por vendedor. Carolina requiere el nivel mas fino ("el detalle fino de cada
+vendedor").
+
+  [PENDIENTE DE CONFIRMAR] Filtro por producto o categoria de producto. Es
+  previsible que haga falta para el eje de stock, pero no fue pedido
+  explicitamente.
+
+  [PENDIENTE DE CONFIRMAR] Filtro por cliente o tipo de comercio (kiosco,
+  almacen, autoservicio). No se converso.
+
+  [PENDIENTE DE CONFIRMAR] Granularidad temporal: dia, semana o mes? Solo se
+  hablo de "el mes" y de la comparacion interanual.
+
+  [PENDIENTE DE CONFIRMAR] Relacion vendedor-zona: si un vendedor pertenece a
+  una sola zona o puede cubrir varias (impacta en como se agregan los
+  numeros).
+
+  [PENDIENTE DE CONFIRMAR] Comparacion contra el mes anterior. Sofia la
+  menciono como opcion; el cliente priorizo la interanual, sin descartar ni
+  confirmar la otra.
+
+
+--------------------------------------------------------------------------------
+6. CRITERIOS DE EXITO
+--------------------------------------------------------------------------------
+
+Derivados de lo dicho explicitamente:
+
+  - Martin puede abrir el tablero a la manana y entender el estado del mes SIN
+    PEDIRLE UN REPORTE A NADIE.
+
+  - Carolina DEJA DE HACER LA CONSOLIDACION MANUAL que hoy le lleva
+    aproximadamente una hora diaria, y se eliminan los errores de copiado.
+
+  - El desvio contra meta se detecta CON MARGEN PARA REACCIONAR DENTRO DEL MES,
+    no el dia 30.
+
+  - Los atrasos de entrega se identifican ANTES DE QUE EL CLIENTE ESCALE EL
+    RECLAMO ("meterme antes de que explote", Diego).
+
+  - Existe una primera version funcionando y presentable PARA LA REUNION DE
+    DIRECTORIO DE FIN DE TRIMESTRE, priorizando que lo importante funcione
+    bien antes que tener todo a medias.
+
+  [PENDIENTE DE CONFIRMAR] FRECUENCIA DE ACTUALIZACION. Martin planteo como
+  ideal la actualizacion en vivo; Carolina indico que le alcanza con el dato
+  actualizado temprano por la manana. ES LA DEFINICION MAS URGENTE: impacta de
+  lleno en la arquitectura tecnica y en el costo.
+
+  [PENDIENTE DE CONFIRMAR] Meta de % de entregas a tiempo. Sin valor objetivo,
+  el KPI se puede mostrar pero no se puede semaforizar ni evaluar
+  cumplimiento.
+
+  [PENDIENTE DE CONFIRMAR] Fecha concreta de la reunion de directorio. Sin
+  ella no se puede fijar un alcance realista de la primera version.
+
+  [PENDIENTE DE CONFIRMAR] Alcance de la primera version. Se acordo el criterio
+  de trabajo por etapas, pero NO SE DEFINIO QUE ENTRA EN LA V1.
+
+  [PENDIENTE DE CONFIRMAR] Criterios de exito medibles (tiempo de carga,
+  adopcion, exactitud contra el ERP). No se conversaron.
+
+  [PENDIENTE DE CONFIRMAR] Quien valida y aprueba formalmente la entrega.
+
+
+--------------------------------------------------------------------------------
+RESUMEN DE BLOQUEANTES
+--------------------------------------------------------------------------------
+
+Tres pendientes condicionan el alcance mas que el resto y conviene cerrarlos
+antes de disenar:
+
+  1. FRECUENCIA DE ACTUALIZACION (Martin + Carolina)
+     Decide la arquitectura tecnica.
+
+  2. EXISTENCIA DEL N. DE PEDIDO EN AMBAS FUENTES (validacion tecnica: Sofia)
+     Decide si el eje de entregas es viable.
+
+  3. FECHA DEL DIRECTORIO (Martin)
+     Decide que entra en la primera version.
+
+Los tres restantes de definicion de negocio - criterio de rotacion, meta de
+entregas a tiempo y umbral de sobrestock - se pueden cerrar en paralelo con
+Diego, pero deben estar antes de construir los KPIs correspondientes.
+
+================================================================================
+Fin del documento
+================================================================================

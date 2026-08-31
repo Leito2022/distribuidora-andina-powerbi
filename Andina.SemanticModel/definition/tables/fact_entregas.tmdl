@@ -1,0 +1,96 @@
+table fact_entregas
+	lineageTag: d9ca0b82-bf8e-44d4-9038-90b3dfbaf2a6
+
+	column EntregaKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 35a8e8e1-ac01-4252-9b43-9ca36ee64dfb
+		summarizeBy: count
+		sourceColumn: EntregaKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column FechaKey
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 9b03c9b7-caf9-4fc3-b54c-704bed41cc54
+		summarizeBy: none
+		sourceColumn: FechaKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column FechaEntrega
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 032bd45e-6069-464f-9998-070168b2c76c
+		summarizeBy: none
+		sourceColumn: FechaEntrega
+
+		annotation SummarizationSetBy = Automatic
+
+	column VendedorKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 2e50f188-c6c0-4f3a-9ab0-6ca9c19994e4
+		summarizeBy: none
+		sourceColumn: VendedorKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column ClienteKey
+		dataType: int64
+		formatString: 0
+		lineageTag: c026a8ba-28f0-4bc1-a6f2-a25f48b3dd71
+		summarizeBy: none
+		sourceColumn: ClienteKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column NroPedido
+		dataType: int64
+		formatString: 0
+		lineageTag: 91dc9b77-4df4-4c00-842b-59797c784d7c
+		summarizeBy: sum
+		sourceColumn: NroPedido
+
+		annotation SummarizationSetBy = Automatic
+
+	column EsATiempo
+		dataType: int64
+		formatString: 0
+		lineageTag: 2a5ae792-f505-491c-96aa-2f357b17a0b7
+		summarizeBy: sum
+		sourceColumn: EsATiempo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Pendiente
+		dataType: int64
+		formatString: 0
+		lineageTag: 8b4d837b-ad21-4d67-8fc8-08b2a5499596
+		summarizeBy: sum
+		sourceColumn: Pendiente
+
+		annotation SummarizationSetBy = Automatic
+
+	column DiasHastaEntrega
+		dataType: int64
+		formatString: 0
+		lineageTag: 99e50a4f-5d24-45e3-ad9f-d02fd4d32ace
+		summarizeBy: sum
+		sourceColumn: DiasHastaEntrega
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_entregas = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("localhost", "Andina", [Query="SELECT#(lf)    e.id_entrega            AS EntregaKey,#(lf)    p.fecha                 AS FechaKey,#(lf)    e.fecha_entrega         AS FechaEntrega,#(lf)    p.id_vendedor           AS VendedorKey,#(lf)    p.id_cliente            AS ClienteKey,#(lf)    e.id_pedido             AS NroPedido,#(lf)    CAST(e.a_tiempo AS int) AS EsATiempo,#(lf)    CASE WHEN e.fecha_entrega IS NULL THEN 1 ELSE 0 END AS Pendiente,#(lf)    DATEDIFF(day, p.fecha, e.fecha_entrega)             AS DiasHastaEntrega#(lf)FROM dbo.entregas e#(lf)JOIN dbo.pedidos p ON p.id_pedido = e.id_pedido", CreateNavigationProperties=false])
+				in
+				  Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
